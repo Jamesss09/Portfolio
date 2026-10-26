@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 /**
  * Scroll-spy — tracks which page section is currently in view and returns
  * its id so navigation bars can highlight the matching link.
  *
- * An IntersectionObserver watches the sections and only considers the band
- * between the top of the viewport (minus the sticky header height, ~4.5rem
- * including the sections' `scroll-margin-top`) and 45% down. The section
- * occupying that band is the "active" one, i.e. the section the visitor is
- * actually reading.
+ * The active section is the last section whose top has passed a reading marker
+ * below the sticky header. Calculating from all sections on scroll is more
+ * reliable than comparing only the entries changed by IntersectionObserver.
  */
-export function useScrollSpy(ids: string[]) {
+export function useScrollSpy(ids: readonly string[]) {
   const [activeId, setActiveId] = useState<string | null>(ids[0] ?? null);
+
+  const setActive = useCallback((id: string) => setActiveId(id), []);
 
   useEffect(() => {
     const sections = ids
@@ -20,27 +20,46 @@ export function useScrollSpy(ids: string[]) {
 
     if (sections.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      // rootMargin: "top right bottom left" — skip the sticky header zone
-      // (72px, matching the sections' scroll-margin-top: 4.5rem) and treat
-      // only the upper band of the viewport as the active reading zone.
-      // NB: rootMargin only accepts px and %, never rem.
-      { rootMargin: '-72px 0px -55% 0px' }
-    );
+    let frame: number | null = null;
 
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    const updateActiveSection = () => {
+      frame = null;
+      // Header (64px) plus a small breathing room. This makes the active link
+      // change when the next section reaches the part of the viewport a
+      // visitor is normally reading, rather than only at its exact top edge.
+      const readingMarker = 88;
+      let nextActiveId = sections[0].id;
+
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= readingMarker) {
+          nextActiveId = section.id;
+        } else {
+          break;
+        }
+      }
+
+      setActiveId(nextActiveId);
+    };
+
+    const scheduleUpdate = () => {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('hashchange', scheduleUpdate);
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('hashchange', scheduleUpdate);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
   }, [ids]);
 
-  return { activeId, setActive: setActiveId };
+  return { activeId, setActive };
 }
 
 export default useScrollSpy;
