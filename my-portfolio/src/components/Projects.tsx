@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Eye } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 import { GithubIcon } from './SocialIcons';
 import ProjectDetailModal from './ProjectDetailModal';
 import SectionHeading from './ui/SectionHeading';
@@ -11,20 +11,11 @@ import capstoneWebResults from '../assets/capstone/web-exam-results.png';
 import capstoneMobileHome from '../assets/capstone/mobile-scanner-home.png';
 import capstoneMobileProcessing from '../assets/capstone/mobile-processing.png';
 import capstoneMobileResult from '../assets/capstone/mobile-view-result.png';
-import internTrackImage from '../assets/InternTrack.png';
+import internTrackImage from '../assets/interntrack/interntrack-mobile-banner.png';
 import internTrackShot1 from '../assets/interntrack/InternTrack-1.jpg';
 import internTrackShot2 from '../assets/interntrack/InternTrack-2.jpg';
 import { projects as sharedProjects, projectsFooter } from '../../shared/portfolio';
 
-// Card is intentionally compact — sized close to the screenshot, text condensed to fit.
-// Only the short blurb lives on the card; the full story is behind "View More".
-
-/**
- * Artwork per project. The copy, tech, status, repo and long-form details all
- * come from `shared/portfolio` so the site and the Jamelet chatbot stay in sync.
- * Gallery images live in `src/assets/capstone/` (web + mobile prototypes)
- * and `src/assets/interntrack/`.
- */
 const artwork: Record<string, { image: string; images: string[] }> = {
   capstone: {
     image: capstoneImage,
@@ -37,7 +28,10 @@ const artwork: Record<string, { image: string; images: string[] }> = {
       capstoneMobileResult,
     ],
   },
-  interntrack: { image: internTrackImage, images: [internTrackShot1, internTrackShot2] },
+  interntrack: {
+    image: internTrackImage,
+    images: [internTrackImage, internTrackShot1, internTrackShot2],
+  },
 };
 
 const projects = sharedProjects.map((project) => ({
@@ -45,209 +39,200 @@ const projects = sharedProjects.map((project) => ({
   ...artwork[project.id],
 }));
 
-/** Drag distance (px) that counts as a swipe to the next/previous card. */
-const DRAG_THRESHOLD = 60;
+const DRAG_THRESHOLD = 55;
+
+function useCompactCarousel() {
+  const [compact, setCompact] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches,
+  );
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 639px)');
+    const onChange = (event: MediaQueryListEvent) => setCompact(event.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  return compact;
+}
 
 const Projects = () => {
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [twoItemSide, setTwoItemSide] = useState<1 | -1>(1);
   const [detailId, setDetailId] = useState<string | null>(null);
-  const prefersReducedMotion = useReducedMotion();
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLUListElement>(null);
-  const firstSlideRef = useRef<HTMLLIElement>(null);
-  const [metrics, setMetrics] = useState({ viewport: 0, slide: 0, gap: 0 });
-
+  const reducedMotion = useReducedMotion() ?? false;
+  const compact = useCompactCarousel();
   const count = projects.length;
 
-  // Wraps in both directions so the arrows are never dead ends.
-  const goTo = (next: number) => setIndex(((next % count) + count) % count);
-  const prev = () => goTo(index - 1);
-  const next = () => goTo(index + 1);
+  const navigate = (step: 1 | -1) => {
+    setDirection(step);
+    setIndex((current) => ((current + step) % count + count) % count);
+    if (count === 2) setTwoItemSide(step === 1 ? -1 : 1);
+  };
 
-  // Measure viewport/slide so the active card stays centered with a peek of
-  // its neighbors on both sides. Re-measured on resize.
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    const slide = firstSlideRef.current;
-    const track = trackRef.current;
-    if (!viewport || !slide || !track) return;
-    const measure = () => {
-      const gap = parseFloat(getComputedStyle(track).columnGap || '0') || 0;
-      setMetrics({
-        viewport: viewport.clientWidth,
-        slide: slide.getBoundingClientRect().width,
-        gap,
-      });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(viewport);
-    return () => observer.disconnect();
-  }, []);
+  const goTo = (target: number) => {
+    if (target === index) return;
+    if (count === 2) {
+      navigate(twoItemSide);
+      return;
+    }
 
-  const measured = metrics.viewport > 0 && metrics.slide > 0;
-  // px offset that centers slide `i` in the viewport.
-  const offsetFor = (i: number) =>
-    -(i * (metrics.slide + metrics.gap)) + (metrics.viewport - metrics.slide) / 2;
-  const trackX = measured ? offsetFor(index) : 0;
+    const forward = (target - index + count) % count;
+    const backward = (index - target + count) % count;
+    const step: 1 | -1 = forward <= backward ? 1 : -1;
+    setDirection(step);
+    setIndex(target);
+  };
+
+  const relativeOffset = (projectIndex: number) => {
+    if (projectIndex === index) return 0;
+    if (count === 2) return twoItemSide;
+
+    let offset = projectIndex - index;
+    if (offset > count / 2) offset -= count;
+    if (offset < -count / 2) offset += count;
+    return offset;
+  };
 
   const current = projects[index];
   const detailProject = projects.find((project) => project.id === detailId);
 
   return (
-    <section id="projects" className="py-20 px-6 bg-bg-primary/75">
-      <div className="max-w-6xl mx-auto">
-        <SectionHeading title="Projects" />
+    <section id="projects" className="bg-bg-primary/75 px-6 py-20">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading title="Projects">
+          <p className="mx-auto max-w-xl text-sm font-light leading-relaxed text-text-secondary sm:text-base">
+            Selected work across web, mobile, and applied machine learning.
+          </p>
+        </SectionHeading>
 
-        {/* Carousel — a region so screen readers announce slide changes. */}
         <div
           role="region"
           aria-roledescription="carousel"
-          aria-label="Projects"
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowLeft') prev();
-            if (e.key === 'ArrowRight') next();
+          aria-label="Selected projects"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowLeft') navigate(-1);
+            if (event.key === 'ArrowRight') navigate(1);
           }}
-          tabIndex={-1}
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
         >
-          <div ref={viewportRef} className="overflow-hidden touch-pan-y">
-            <motion.ul
-              ref={trackRef}
-              className="flex gap-4 sm:gap-6 cursor-grab active:cursor-grabbing"
-              animate={{ x: trackX }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { type: 'spring', stiffness: 260, damping: 30, mass: 0.9 }
-              }
-              drag={measured ? 'x' : false}
-              dragMomentum={false}
-              dragElastic={0.12}
-              dragConstraints={
-                measured
-                  ? { left: offsetFor(count - 1), right: offsetFor(0) }
-                  : { left: 0, right: 0 }
-              }
-              onDragEnd={(_e, info) => {
-                if (info.offset.x <= -DRAG_THRESHOLD) next();
-                else if (info.offset.x >= DRAG_THRESHOLD) prev();
-              }}
-            >
-              {projects.map((project, i) => (
-                <li
-                  key={project.name}
-                  ref={i === 0 ? firstSlideRef : undefined}
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`${i + 1} of ${projects.length}: ${project.name}`}
-                  className="w-[86%] sm:w-[80%] lg:w-[75%] max-w-2xl shrink-0 grow-0 flex flex-col"
-                >
-                  <motion.article
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
-                    className="bg-bg-card border border-border rounded-2xl shadow-xl overflow-hidden relative max-w-2xl mx-auto flex flex-1 flex-col"
-                  >
-                    <div className="grid md:grid-cols-2 flex-1">
-                      {/* Project image — fixed height so the card stays compact like the image */}
-                      <a
-                        href={project.repo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group relative block overflow-hidden bg-bg-dark aspect-video md:aspect-auto md:h-56"
-                        aria-label={`View ${project.name} on GitHub`}
-                        tabIndex={i === index ? 0 : -1}
-                      >
-                        <img
-                          src={project.image}
-                          alt={`${project.name} — screenshot`}
-                          className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <span className="absolute inset-0 bg-bg-primary/0 group-hover:bg-bg-primary/20 transition-colors" />
-                      </a>
+          {/* Perspective stage */}
+          <div
+            className="relative h-[280px] overflow-hidden sm:h-[360px] lg:h-[420px]"
+            style={{ perspective: '1400px', perspectiveOrigin: '50% 48%' }}
+          >
+            {projects.map((project, projectIndex) => {
+              const offset = relativeOffset(projectIndex);
+              const active = offset === 0;
+              const nearby = Math.abs(offset) <= 1;
+              const side = offset < 0 ? -1 : 1;
+              const x = active
+                ? '-50%'
+                : side < 0
+                  ? compact
+                    ? '-112%'
+                    : '-116%'
+                  : compact
+                    ? '12%'
+                    : '16%';
 
-                      {/* Project details — compact so it fits beside the image */}
-                      <div className="p-5 sm:p-6 flex flex-col justify-center relative">
-                        <div className="absolute -top-32 -right-32 w-72 h-72 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-                        <div className="relative flex flex-1 flex-col gap-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="text-lg sm:text-xl font-bold text-text-primary leading-snug line-clamp-2">
-                              {project.name}
-                            </h3>
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary-soft whitespace-nowrap">
-                              <span className="size-1.5 rounded-full bg-green-400 animate-pulse" />
-                              {project.status}
-                            </span>
-                          </div>
-                          <p className="text-sm text-text-secondary leading-relaxed line-clamp-3">
-                            {project.summary}
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {project.tech.map((tech) => (
-                              <span
-                                key={tech}
-                                className="rounded-full bg-primary/10 border border-primary/30 px-2.5 py-0.5 text-xs text-text-primary"
-                              >
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 mt-auto">
-                            <button
-                              type="button"
-                              onClick={() => setDetailId(project.id)}
-                              className="inline-flex items-center gap-2 text-sm text-primary-light hover:text-primary-soft transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light rounded-sm"
-                              tabIndex={i === index ? 0 : -1}
-                            >
-                              <Eye size={16} aria-hidden="true" />
-                              View More
-                            </button>
-                            <a
-                              href={project.repo}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 text-sm text-primary-light hover:text-primary-soft transition-colors font-medium"
-                              tabIndex={i === index ? 0 : -1}
-                            >
-                              <GithubIcon width={16} height={16} />
-                              View on GitHub
-                            </a>
-                          </div>
-                        </div>
-                      </div>
+              return (
+                <motion.button
+                  key={project.id}
+                  type="button"
+                  initial={false}
+                  animate={{
+                    x,
+                    y: '-50%',
+                    scale: active ? 1 : compact ? 0.84 : 0.78,
+                    rotateY: reducedMotion || active ? 0 : side * -30,
+                    opacity: active ? 1 : nearby ? 0.48 : 0,
+                    z: active ? 0 : -130,
+                  }}
+                  transition={
+                    reducedMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 240, damping: 28, mass: 0.85 }
+                  }
+                  drag={active ? 'x' : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.13}
+                  dragMomentum={false}
+                  onDragEnd={(_event, info) => {
+                    if (info.offset.x <= -DRAG_THRESHOLD) navigate(1);
+                    else if (info.offset.x >= DRAG_THRESHOLD) navigate(-1);
+                  }}
+                  onClick={() => {
+                    if (active) setDetailId(project.id);
+                    else navigate(side as 1 | -1);
+                  }}
+                  aria-current={active ? 'true' : undefined}
+                  aria-label={
+                    active
+                      ? `Open case study for ${project.name}`
+                      : `Bring ${project.name} into focus`
+                  }
+                  tabIndex={nearby ? 0 : -1}
+                  className={`absolute left-1/2 top-1/2 w-[76%] max-w-[640px] overflow-hidden border bg-bg-card text-left shadow-2xl [transform-style:preserve-3d] sm:w-[64%] lg:w-[48%] ${
+                    active
+                      ? 'z-20 cursor-grab border-primary/60 active:cursor-grabbing'
+                      : 'z-10 cursor-pointer border-border hover:border-primary/50'
+                  }`}
+                  style={{ pointerEvents: nearby ? 'auto' : 'none' }}
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden bg-bg-dark">
+                    <img
+                      src={project.image}
+                      alt={`${project.name} project artwork`}
+                      draggable={false}
+                      className={`h-full w-full object-contain p-4 transition-[filter,transform] duration-500 sm:p-6 ${
+                        active ? 'scale-100' : 'scale-95 grayscale-[35%]'
+                      }`}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-bg-primary via-transparent to-transparent"
+                    />
+                    <span className="absolute left-4 top-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-text-secondary sm:left-6 sm:top-6">
+                      Project {String(projectIndex + 1).padStart(2, '0')}
+                    </span>
+                    <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
+                      <p className="max-w-2xl font-display text-lg font-medium leading-tight text-text-primary sm:text-2xl">
+                        {project.name}
+                      </p>
                     </div>
-                  </motion.article>
-                </li>
-              ))}
-            </motion.ul>
+                  </div>
+                </motion.button>
+              );
+            })}
           </div>
 
-          {/* Controls */}
+          {/* Navigation */}
           {count > 1 && (
-            <div className="mt-10 flex items-center justify-center gap-6">
+            <div className="mt-3 flex items-center justify-center gap-6">
               <button
                 type="button"
-                onClick={prev}
+                onClick={() => navigate(-1)}
                 aria-label="Previous project"
-                className="grid size-11 place-items-center rounded-full border border-primary/50 bg-bg-card/80 text-primary-light backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-primary-light hover:bg-primary/10 focus-visible:border-primary-light focus-visible:outline-none"
+                className="grid size-10 place-items-center border border-border text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
               >
-                <ChevronLeft size={20} aria-hidden="true" />
+                <ChevronLeft size={19} aria-hidden="true" />
               </button>
 
-              {/* Dots */}
-              <div className="flex items-center gap-2">
-                {projects.map((project, i) => (
+              <div className="flex items-center gap-2" aria-label="Choose project">
+                {projects.map((project, projectIndex) => (
                   <button
-                    key={project.name}
+                    key={project.id}
                     type="button"
-                    onClick={() => goTo(i)}
-                    aria-label={`Go to project ${i + 1}: ${project.name}`}
-                    aria-current={i === index}
-                    className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light ${
-                      i === index
-                        ? 'w-7 bg-primary-soft'
-                        : 'w-2 bg-border hover:bg-primary/50'
+                    onClick={() => goTo(projectIndex)}
+                    aria-label={`Show ${project.name}`}
+                    aria-current={projectIndex === index ? 'true' : undefined}
+                    className={`h-1.5 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light ${
+                      projectIndex === index
+                        ? 'w-8 bg-primary-soft'
+                        : 'w-4 bg-border hover:bg-primary/50'
                     }`}
                   />
                 ))}
@@ -255,42 +240,94 @@ const Projects = () => {
 
               <button
                 type="button"
-                onClick={next}
+                onClick={() => navigate(1)}
                 aria-label="Next project"
-                className="grid size-11 place-items-center rounded-full border border-primary/50 bg-bg-card/80 text-primary-light backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-primary-light hover:bg-primary/10 focus-visible:border-primary-light focus-visible:outline-none"
+                className="grid size-10 place-items-center border border-border text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
               >
-                <ChevronRight size={20} aria-hidden="true" />
+                <ChevronRight size={19} aria-hidden="true" />
               </button>
             </div>
           )}
 
-          {/* Position readout + live region for assistive tech */}
           <p className="sr-only" aria-live="polite">
-            Showing project {index + 1} of {count}: {current?.name}
+            Showing project {index + 1} of {count}: {current.name}
           </p>
-          {count > 1 && (
-            <p className="text-center text-sm text-text-secondary mt-4 tabular-nums">
-              {index + 1} / {count}
-            </p>
-          )}
-          {count > 1 && (
-            <p className="text-center text-xs text-text-secondary/70 mt-1">
-              Drag or use the arrows to browse
-            </p>
-          )}
+        </div>
+
+        {/* Details for the focused project stay flat and fully readable. */}
+        <div className="mx-auto mt-10 max-w-5xl border-y border-border py-8 sm:py-10">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.article
+              key={current.id}
+              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, x: direction * 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, x: direction * -24 }}
+              transition={{ duration: reducedMotion ? 0 : 0.3, ease: 'easeOut' }}
+              className="grid gap-7 lg:grid-cols-[1.35fr_0.65fr] lg:gap-12"
+            >
+              <div>
+                <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-secondary">
+                  <span>Project {String(index + 1).padStart(2, '0')}</span>
+                  <span aria-hidden="true" className="h-px w-8 bg-border" />
+                  <span className="inline-flex items-center gap-2">
+                    <span className="size-1.5 rounded-full bg-green-400" />
+                    {current.status}
+                  </span>
+                </div>
+                <h3 className="mt-4 max-w-3xl font-display text-3xl font-medium leading-tight text-text-primary sm:text-4xl">
+                  {current.name}
+                </h3>
+                <p className="mt-4 max-w-3xl text-sm font-light leading-relaxed text-text-secondary sm:text-base">
+                  {current.summary}
+                </p>
+              </div>
+
+              <div className="flex flex-col justify-between gap-6">
+                <div className="flex flex-wrap gap-2">
+                  {current.tech.map((tech) => (
+                    <span
+                      key={tech}
+                      className="border border-border px-2.5 py-1 text-xs text-text-secondary"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-x-5 gap-y-3">
+                  <button
+                    type="button"
+                    onClick={() => setDetailId(current.id)}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-primary-light transition-colors hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+                  >
+                    <Eye size={16} aria-hidden="true" />
+                    View Case Study
+                  </button>
+                  <a
+                    href={current.repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+                  >
+                    <GithubIcon width={16} height={16} />
+                    GitHub
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </motion.article>
+          </AnimatePresence>
         </div>
 
         <motion.p
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-center text-text-secondary mt-10"
+          transition={{ duration: 0.6, delay: 0.15 }}
+          className="mt-9 text-center text-sm text-text-secondary"
         >
           {projectsFooter}
         </motion.p>
 
-        {/* Full project story — kept out of the compact cards. */}
         {detailProject && (
           <ProjectDetailModal
             open
