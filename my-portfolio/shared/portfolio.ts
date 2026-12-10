@@ -260,6 +260,8 @@ export interface ProjectDetails {
 /** Direct download for the current InternTrack Android APK. */
 const INTERNTRACK_APK_URL =
   'https://www.mediafire.com/file/octlbgate3nu8bg/InternTrack.apk/file';
+/** Public landing page with install steps and the APK download. */
+const INTERNTRACK_SITE_URL = 'https://interntrack-james.vercel.app/';
 
 export const projects = [
   {
@@ -344,6 +346,11 @@ export const projects = [
           label: 'Download APK',
           href: INTERNTRACK_APK_URL,
           kind: 'download',
+        },
+        {
+          label: 'Visit Website',
+          href: INTERNTRACK_SITE_URL,
+          kind: 'demo',
         },
       ],
     },
