@@ -83,7 +83,7 @@ const TL = {
   capstone: `Ito po ang capstone niya: ${capstoneProject.name}. Kino-scan ang answer sheets gamit ang Android camera o upload, nire-recognize ang sagot sa tulong ng AI/OMR, at ina-score laban sa official key (Passed/Failed) — tapos naka-manage sa web platform. Kasama sa tech: ${capstoneProject.tech.join(
     ', '
   )}. Ongoing pa po siya.`,
-  interntrack: `Ito po ang InternTrack ni James: ${internTrackProject.name}. Mobile app para sa pag-track ng OJT hours — naka-time in/out ang intern, may progress bar laban sa required hours, at puwedeng i-export ang record sheet bilang PDF. Offline lahat, gamit ang SQLite sa mismong device. Kasama sa tech: ${internTrackProject.tech.join(
+  interntrack: `Ito po ang InternTrack ni James: ${internTrackProject.name}. Mobile app para sa pag-track ng OJT hours — naka-time in/out ang intern, may progress bar laban sa required hours, at puwedeng i-export ang record sheet bilang PDF. Offline-first po ito: naka-cache sa SQLite sa device at nagsi-sync sa Supabase kapag may internet. Kasama sa tech: ${internTrackProject.tech.join(
     ', '
   )}. Tapos na po siya.`,
   availability: `${availabilityAnswer} Gusto niyo bang dalhin ko kayo sa contact form niya?`,

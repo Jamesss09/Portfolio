@@ -257,6 +257,10 @@ export interface ProjectDetails {
   links?: readonly ProjectLink[];
 }
 
+/** Direct download for the current InternTrack Android APK. */
+const INTERNTRACK_APK_URL =
+  'https://www.mediafire.com/file/octlbgate3nu8bg/InternTrack.apk/file';
+
 export const projects = [
   {
     id: 'capstone',
@@ -299,43 +303,46 @@ export const projects = [
     id: 'interntrack',
     name: 'InternTrack: OJT Hours Tracker',
     summary:
-      'A cross-platform mobile app for tracking OJT (on-the-job training) hours. Interns log time in and out, watch their progress against the required hours, and export a printable record sheet as a PDF — running fully offline on a local SQLite database.',
-    tech: ['React Native', 'Expo', 'TypeScript', 'Expo Router', 'SQLite', 'Zod'],
+      'A cross-platform OJT tracker with offline-first logging, cloud sync and printable PDF records. Interns log time in and out, follow progress toward the required hours, and export the official TMC form.',
+    tech: ['React Native', 'Expo', 'TypeScript', 'Expo Router', 'Supabase', 'SQLite', 'Zod'],
     repo: 'https://github.com/Jamesss09/Intern_Track',
     status: 'Complete',
     details: {
       overview:
-        'InternTrack is a cross-platform mobile app for tracking OJT hours. Interns register once, set up their internship, log time in and out for each session, and watch a progress bar fill toward the required hours — then export a printable record sheet as a PDF. Everything lives on the device, so the app keeps working with no connection.',
+        'InternTrack is a cross-platform mobile app for tracking OJT hours. Interns sign in, set up their internship and log time in and out for each session. A dashboard tracks progress toward the required hours, an activity calendar and filterable records list keep every day visible, and the app prints the official TMC OJT form as a PDF. Records are cached in SQLite so logging keeps working without a connection, then sync to Supabase when the device is back online.',
       problem:
-        'OJT hours tend to be tracked on paper notebooks or scattered spreadsheets. Students lose track of what they have already completed, coordinators have no live view of anyone\'s progress, and producing the printable record sheet at the end of the program becomes manual busywork.',
+        'OJT hours are often tracked in paper notebooks or scattered spreadsheets. Students lose track of what they have completed, totals are easy to miscalculate, and rebuilding the official record sheet at the end becomes manual busywork.',
       features: [
-        'Register and sign in with a locally hashed password, with change-password support',
+        'Sign in with a Supabase account, with session restore, password recovery and lockout after repeated failures',
         'Set up an internship — company, role, start date and required hours',
-        'Log time in and time out for every OJT session',
-        'Follow a live progress bar against the required hours, with a browsable records list',
-        'Store all data on-device in SQLite with versioned migrations, so the app works fully offline',
-        'Capture a profile photo straight from the device gallery',
-        'Export the record sheet as a PDF laid out in the TMC form template',
-        'Switch between light and dark themes, with rate-limited login attempts',
-        'Covered by Jest unit tests for the time, date, progress and form-template logic',
+        'Log time in and out for every OJT session, with duplicate-day and time validation',
+        'Track progress with a dashboard, activity calendar and filterable records',
+        'Work offline from a local SQLite cache, then sync changes when the connection returns',
+        'Resolve conflicting edits explicitly instead of silently overwriting a day',
+        'Receive a daily reminder at a chosen time',
+        'Export the record sheet as a PDF laid out in the official TMC form',
+        'Keep per-user data private with Supabase access rules, plus in-app account deletion',
+        'Switch between light and dark themes, with accessibility-friendly controls',
       ],
       stack: [
-        { label: 'Framework', items: ['Expo (SDK 57)', 'React Native'] },
+        { label: 'Framework', items: ['Expo (SDK 58)', 'React Native'] },
         { label: 'Language', items: ['TypeScript'] },
         { label: 'Navigation', items: ['Expo Router (file-based)'] },
-        { label: 'Data', items: ['SQLite (expo-sqlite)', 'AsyncStorage'] },
+        { label: 'Data', items: ['Supabase (Postgres + Auth)', 'SQLite (expo-sqlite)'] },
+        { label: 'Security', items: ['expo-secure-store'] },
         { label: 'Forms', items: ['React Hook Form', 'Zod'] },
         { label: 'Media & PDF', items: ['expo-image-picker', 'expo-image-manipulator', 'expo-print'] },
+        { label: 'Sync & Notifications', items: ['expo-background-task', 'expo-notifications'] },
         { label: 'Testing & Build', items: ['Jest (jest-expo)', 'EAS Build'] },
       ],
       role: {
         title: 'Developer',
-        note: 'Built the app end to end — the Expo Router screens, the SQLite data layer and its migrations, the authentication flow, the TMC PDF form template and the Jest test suite.',
+        note: 'Built the app end to end — the Expo Router screens, Supabase authentication and offline-first sync, the SQLite cache and migrations, the TMC PDF form, background reminders and the Jest test suite.',
       },
       links: [
         {
-          label: 'Download App',
-          href: 'https://expo.dev/accounts/jeymzzz/projects/interntrack/builds/bc279b46-09f5-41b5-91ab-a41066ad718a',
+          label: 'Download APK',
+          href: INTERNTRACK_APK_URL,
           kind: 'download',
         },
       ],

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Download, ExternalLink, Eye } from 'lucide-react';
 import { GithubIcon } from './SocialIcons';
 import ProjectDetailModal from './ProjectDetailModal';
 import SectionHeading from './ui/SectionHeading';
@@ -13,7 +13,6 @@ import capstoneMobileProcessing from '../assets/capstone/mobile-processing.png';
 import capstoneMobileResult from '../assets/capstone/mobile-view-result.png';
 import internTrackImage from '../assets/interntrack/interntrack-mobile-banner.png';
 import internTrackShot1 from '../assets/interntrack/InternTrack-1.jpg';
-import internTrackShot2 from '../assets/interntrack/InternTrack-2.jpg';
 import { projects as sharedProjects, projectsFooter } from '../../shared/portfolio';
 
 const artwork: Record<string, { image: string; images: string[] }> = {
@@ -30,7 +29,7 @@ const artwork: Record<string, { image: string; images: string[] }> = {
   },
   interntrack: {
     image: internTrackImage,
-    images: [internTrackImage, internTrackShot1, internTrackShot2],
+    images: [internTrackImage, internTrackShot1],
   },
 };
 
@@ -96,6 +95,8 @@ const Projects = () => {
   };
 
   const current = projects[index];
+  const currentLinks =
+    'links' in current.details ? current.details.links ?? [] : [];
   const detailProject = projects.find((project) => project.id === detailId);
 
   return (
@@ -302,6 +303,22 @@ const Projects = () => {
                     <Eye size={16} aria-hidden="true" />
                     View Case Study
                   </button>
+                  {currentLinks.map((link) => {
+                    const Icon = link.kind === 'download' ? Download : ExternalLink;
+                    return (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-primary-light transition-colors hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+                      >
+                        <Icon size={16} aria-hidden="true" />
+                        {link.label}
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                      </a>
+                    );
+                  })}
                   <a
                     href={current.repo}
                     target="_blank"

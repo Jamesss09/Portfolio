@@ -4,7 +4,7 @@ Personal portfolio for James Carl Enquig, an aspiring junior web developer. The 
 
 ## Features
 
-- Project case studies for the TMC Entrance Examination Answer Sheet Recognition and Scoring System and InternTrack, an offline internship-hours tracker.
+- Project case studies for the TMC Entrance Examination Answer Sheet Recognition and Scoring System and InternTrack, an offline-first internship-hours tracker.
 - Interactive 3D skills explorer with category filters and a fallback for browsers without WebGL.
 - Vibrant and minimalist themes, a GitHub contributions calendar, and a contact form powered by Web3Forms.
 - **Jamelet**, a portfolio concierge that answers questions about James, suggests relevant sections, and can stream answers from a configured AI provider.

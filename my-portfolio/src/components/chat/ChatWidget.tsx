@@ -20,6 +20,9 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
   const [draft, setDraft] = useState('');
   // Greet on every visit — the bubble shows each time the portfolio loads.
   const [showBubble, setShowBubble] = useState(true);
+  // Project case studies are full-screen dialogs; hide Jamelet so it cannot
+  // cover their action buttons on small screens.
+  const [projectDialogOpen, setProjectDialogOpen] = useState(false);
   const reduced = useReducedMotion() ?? false;
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -41,6 +44,20 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, typing, open]);
 
+  // Hide the floating companion while a project case study is open.
+  useEffect(() => {
+    const sync = () =>
+      setProjectDialogOpen(
+        Boolean(
+          document.querySelector('[role="dialog"][aria-labelledby="project-detail-title"]')
+        )
+      );
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+
   // Focus input when panel opens; Escape closes.
   useEffect(() => {
     if (!open) return;
@@ -58,6 +75,8 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
     send(draft);
     setDraft('');
   };
+
+  if (projectDialogOpen) return null;
 
   return (
     <>
