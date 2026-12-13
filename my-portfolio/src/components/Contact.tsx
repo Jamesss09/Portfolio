@@ -31,6 +31,11 @@ const MESSAGE_MAX = 1000;
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
+const fieldClasses =
+  'w-full border border-border/70 bg-bg-primary/45 px-4 py-3 text-sm text-text-primary placeholder:text-text-secondary/80 transition-colors focus:border-primary-soft focus:outline-none focus:ring-1 focus:ring-primary-soft';
+const labelClasses =
+  'mb-2 block text-[10px] font-medium uppercase tracking-[0.18em] text-text-secondary';
+
 const Contact = () => {
   const [name, setName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
@@ -126,88 +131,96 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="py-20 px-6 bg-bg-dark/75 relative overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/30 rounded-full blur-3xl"></div>
-      <div className="max-w-6xl mx-auto relative">
+    <section
+      id="contact"
+      className="relative overflow-hidden border-t border-border/50 bg-bg-dark/35 px-6 py-20 md:px-10 md:py-28"
+    >
+      <div className="mx-auto w-full max-w-7xl">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
           <SectionHeading title="Let's Build Something Together" />
-          <p className="text-xl text-text-secondary mb-12 text-center -mt-6">
+          <p className="mb-12 max-w-2xl text-lg font-light leading-relaxed text-text-secondary sm:text-xl">
             {profile.tagline}
           </p>
 
-          <div className="grid gap-8 lg:grid-cols-5 lg:gap-10 items-start">
+          <div className="grid items-start gap-12 lg:grid-cols-5 lg:gap-16">
             {/* Left: info + socials */}
-            <div className="lg:col-span-2 text-left">
-              <h3 className="font-display text-3xl font-medium tracking-tight text-text-primary mb-3">Let's connect</h3>
-              <p className="text-text-secondary mb-8">
+            <div className="lg:col-span-2">
+              <h3 className="font-display text-3xl font-medium tracking-tight text-text-primary">
+                Let's connect
+              </h3>
+              <p className="mt-3 max-w-md text-sm font-light leading-relaxed text-text-secondary">
                 The fastest way to reach me is the form — it lands straight in my inbox.
                 Prefer email or socials? Use the links below.
               </p>
 
-              <ul className="space-y-3 mb-8">
-                <li className="flex items-center gap-3 bg-bg-card border border-border rounded-xl px-4 py-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-primary-light shrink-0">
-                    <Mail size={18} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs uppercase tracking-wider text-text-secondary">Email</p>
-                    <a
-                      href={`mailto:${EMAIL}`}
-                      className="text-sm text-text-primary hover:text-primary-light transition-colors truncate block"
+              <ul className="mt-8 border-t border-border/70">
+                <li className="border-b border-border/70">
+                  <div className="flex items-center gap-4 py-4">
+                    <span className="flex size-9 shrink-0 items-center justify-center border border-primary/30 bg-primary/10 text-primary-light">
+                      <Mail size={17} aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-text-secondary">
+                        Email
+                      </p>
+                      <a
+                        href={`mailto:${EMAIL}`}
+                        className="mt-1 block truncate text-sm text-text-primary transition-colors hover:text-primary-light"
+                      >
+                        {EMAIL}
+                      </a>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={copyEmail}
+                      aria-label="Copy email address"
+                      title="Copy email"
+                      className="flex size-8 shrink-0 items-center justify-center border border-border/70 text-text-secondary transition-colors hover:border-primary-light hover:text-primary-light"
                     >
-                      {EMAIL}
-                    </a>
+                      {copied ? <Check size={15} /> : <Copy size={15} />}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={copyEmail}
-                    aria-label="Copy email address"
-                    title="Copy email"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-primary-light hover:border-primary-light transition-colors shrink-0"
-                  >
-                    {copied ? <Check size={16} /> : <Copy size={16} />}
-                  </button>
                 </li>
-                <li>
+                <li className="border-b border-border/70">
                   <a
                     href={LINKEDIN_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 bg-bg-card border border-border rounded-xl px-4 py-3 hover:border-primary-light transition-colors group"
+                    className="group flex items-center gap-4 py-4"
                   >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-primary-light shrink-0">
-                      <LinkedinIcon width={18} height={18} />
+                    <span className="flex size-9 shrink-0 items-center justify-center border border-primary/30 bg-primary/10 text-primary-light">
+                      <LinkedinIcon width={17} height={17} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-xs uppercase tracking-wider text-text-secondary">
+                      <span className="block text-[9px] font-medium uppercase tracking-[0.2em] text-text-secondary">
                         LinkedIn
                       </span>
-                      <span className="block text-sm text-text-primary group-hover:text-primary-light transition-colors truncate">
+                      <span className="mt-1 block truncate text-sm text-text-primary transition-colors group-hover:text-primary-light">
                         {LINKEDIN_HANDLE}
                       </span>
                     </span>
                   </a>
                 </li>
-                <li>
+                <li className="border-b border-border/70">
                   <a
                     href={GITHUB_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 bg-bg-card border border-border rounded-xl px-4 py-3 hover:border-primary-light transition-colors group"
+                    className="group flex items-center gap-4 py-4"
                   >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-primary-light shrink-0">
-                      <GithubIcon width={18} height={18} />
+                    <span className="flex size-9 shrink-0 items-center justify-center border border-primary/30 bg-primary/10 text-primary-light">
+                      <GithubIcon width={17} height={17} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-xs uppercase tracking-wider text-text-secondary">
+                      <span className="block text-[9px] font-medium uppercase tracking-[0.2em] text-text-secondary">
                         GitHub
                       </span>
-                      <span className="block text-sm text-text-primary group-hover:text-primary-light transition-colors truncate">
+                      <span className="mt-1 block truncate text-sm text-text-primary transition-colors group-hover:text-primary-light">
                         {GITHUB_HANDLE}
                       </span>
                     </span>
@@ -216,7 +229,7 @@ const Contact = () => {
               </ul>
 
               {copied && (
-                <p className="text-sm text-green-400" role="status">
+                <p className="mt-4 text-sm text-green-400" role="status">
                   Email copied!
                 </p>
               )}
@@ -225,7 +238,7 @@ const Contact = () => {
             {/* Right: form card */}
             <form
               onSubmit={handleSubmit}
-              className="lg:col-span-3 bg-bg-card border border-border rounded-2xl p-6 sm:p-8 shadow-xl text-left"
+              className="border border-border/70 bg-bg-card/40 p-6 text-left shadow-[0_32px_80px_-52px_rgba(0,0,0,0.9)] sm:p-8 lg:col-span-3"
             >
               {/* Honeypot — invisible to humans, catches bots */}
               <input
@@ -237,9 +250,9 @@ const Contact = () => {
                 className="hidden"
               />
 
-              <div className="grid sm:grid-cols-2 gap-4 mb-4">
+              <div className="mb-5 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-text-primary mb-1.5">
+                  <label htmlFor="name" className={labelClasses}>
                     Your Name
                   </label>
                   <input
@@ -251,11 +264,11 @@ const Contact = () => {
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Jemuzu"
                     autoComplete="name"
-                    className="w-full bg-bg-primary border border-border rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary-light transition-colors"
+                    className={fieldClasses}
                   />
                 </div>
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-text-primary mb-1.5">
+                  <label htmlFor="email" className={labelClasses}>
                     Your Email
                   </label>
                   <input
@@ -266,20 +279,20 @@ const Contact = () => {
                     onChange={(e) => setSenderEmail(e.target.value)}
                     placeholder="jemuzu@example.com"
                     autoComplete="email"
-                    className="w-full bg-bg-primary border border-border rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary-light transition-colors"
+                    className={fieldClasses}
                   />
                 </div>
               </div>
 
-              <div className="mb-4">
-                <label htmlFor="purpose" className="block text-sm font-medium text-text-primary mb-1.5">
+              <div className="mb-5">
+                <label htmlFor="purpose" className={labelClasses}>
                   What's this about?
                 </label>
                 <select
                   id="purpose"
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value as (typeof PURPOSES)[number])}
-                  className="w-full bg-bg-primary border border-border rounded-lg px-4 py-2.5 text-text-primary focus:outline-none focus:border-primary-light transition-colors"
+                  className={fieldClasses}
                 >
                   {PURPOSES.map((p) => (
                     <option key={p} value={p}>
@@ -290,11 +303,11 @@ const Contact = () => {
               </div>
 
               <div className="mb-6">
-                <div className="flex items-baseline justify-between mb-1.5">
-                  <label htmlFor="message" className="block text-sm font-medium text-text-primary">
+                <div className="mb-2 flex items-baseline justify-between">
+                  <label htmlFor="message" className={`${labelClasses} mb-0`}>
                     Message
                   </label>
-                  <span className="text-xs text-text-secondary">
+                  <span className="text-[10px] tracking-wide text-text-secondary">
                     {message.length}/{MESSAGE_MAX}
                   </span>
                 </div>
@@ -307,23 +320,23 @@ const Contact = () => {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Share your idea, project, or just say hi..."
-                  className="w-full bg-bg-primary border border-border rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-primary-light transition-colors resize-none"
+                  className={`${fieldClasses} resize-none`}
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-light text-white px-8 py-3 rounded-lg font-medium transition-all shadow-lg shadow-primary/30 w-full disabled:opacity-60 disabled:cursor-not-allowed"
+                className="inline-flex w-full items-center justify-center gap-2 bg-primary px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {status === 'sending' ? (
                   <>
-                    <Loader2 size={18} className="animate-spin" />
+                    <Loader2 size={16} className="animate-spin" />
                     Sending…
                   </>
                 ) : (
                   <>
-                    <Send size={18} />
+                    <Send size={15} />
                     Send Message
                   </>
                 )}
@@ -332,15 +345,15 @@ const Contact = () => {
               {/* Status messages */}
               <div aria-live="polite">
                 {formError && (
-                  <p className="text-sm text-red-400 mt-3 text-center">{formError}</p>
+                  <p className="mt-3 text-center text-sm text-red-400">{formError}</p>
                 )}
                 {status === 'success' && (
-                  <p className="text-sm text-green-400 mt-3 text-center">
+                  <p className="mt-3 text-center text-sm text-green-400">
                     Sent! Thanks for reaching out — I'll get back to you soon.
                   </p>
                 )}
                 {status === 'error' && !formError && (
-                  <p className="text-sm text-red-400 mt-3 text-center">
+                  <p className="mt-3 text-center text-sm text-red-400">
                     {apiError
                       ? `Send failed: ${apiError}`
                       : `Something went wrong. Please try again, or email me directly at ${EMAIL}.`}

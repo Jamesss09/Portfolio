@@ -7,17 +7,17 @@ interface ChatMessageProps {
   onAction?: () => void;
 }
 
-/** One chat bubble — user or assistant, with optional whitelisted action links. */
+/** One chat message — user or assistant, with optional whitelisted action links. */
 const ChatMessage = ({ message, onAction }: ChatMessageProps) => {
   const isUser = message.role === 'user';
 
   return (
     <div className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'}`}>
       <div
-        className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${
+        className={`max-w-[85%] border px-3.5 py-2.5 text-sm leading-relaxed ${
           isUser
-            ? 'rounded-br-sm bg-primary text-white'
-            : 'rounded-bl-sm border border-border bg-bg-dark/80 text-text-primary'
+            ? 'border-primary-light/40 bg-primary text-white'
+            : 'border-border/70 bg-bg-dark/60 text-text-primary'
         }`}
       >
         <p className="whitespace-pre-wrap">{message.text}</p>
@@ -33,7 +33,7 @@ const ChatMessage = ({ message, onAction }: ChatMessageProps) => {
                   target={link.external ? '_blank' : undefined}
                   rel={link.external ? 'noopener noreferrer' : undefined}
                   onClick={onAction}
-                  className="inline-flex items-center rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-soft transition-colors hover:bg-primary/20"
+                  className="inline-flex items-center border border-primary/40 bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary-soft transition-colors hover:bg-primary/20 hover:text-text-primary focus-visible:border-primary-light focus-visible:outline-none"
                 >
                   {link.label}
                 </a>

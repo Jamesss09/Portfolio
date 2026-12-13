@@ -243,7 +243,7 @@ function TechNode({
         >
           <TechLogo source={skill.icon} size={emphasized ? 18 : 13} />
           {emphasized && visible && (
-            <span className="absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-bg-card px-2.5 py-1.5 text-[11px] font-semibold text-text-primary shadow-xl">
+            <span className="absolute left-1/2 top-full z-20 mt-2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-bg-card px-2.5 py-1.5 text-[11px] font-semibold text-text-primary shadow-xl sm:block">
               {skill.name}
             </span>
           )}
@@ -275,9 +275,9 @@ function Brain({
   return (
     <group
       ref={groupRef}
-      position={mobile ? [-0.12, 0.18, 0] : [0, 0, 0]}
+      position={mobile ? [0, 0.08, 0] : [0, 0, 0]}
       rotation={[0.02, -0.18, -0.025]}
-      scale={mobile ? 0.96 : 1.2}
+      scale={mobile ? 0.74 : 1.2}
     >
       <NeuralNetwork palette={palette} count={networkNodeCount} />
       <CategoryConnections activeCategory={activeCategory} palette={palette} />

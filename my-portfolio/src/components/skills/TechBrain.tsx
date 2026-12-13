@@ -62,14 +62,14 @@ const TechBrain = ({ activeCategory, selectedSkill, onSelect }: TechBrainProps) 
       className="relative h-[500px] overflow-hidden sm:h-[580px] lg:h-[640px]"
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between p-4 sm:p-5">
-        <span className="rounded-full border border-border bg-bg-card/80 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-text-secondary backdrop-blur">
+        <span className="border border-border/70 bg-bg-card/70 px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.18em] text-text-secondary backdrop-blur">
           Drag to rotate · Select a node
         </span>
         {canRender3D && (
           <button
             type="button"
             onClick={() => setResetKey((key) => key + 1)}
-            className="pointer-events-auto grid size-9 place-items-center rounded-full border border-border bg-bg-card/80 text-text-secondary backdrop-blur transition-colors hover:border-primary/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+            className="pointer-events-auto grid size-9 place-items-center border border-border/70 bg-bg-card/70 text-text-secondary backdrop-blur transition-colors hover:border-primary/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
             aria-label="Reset 3D brain view"
             title="Reset view"
           >

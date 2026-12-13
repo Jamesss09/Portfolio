@@ -1,4 +1,4 @@
-import { cloneElement, useMemo, useState, type ComponentProps, type ReactElement } from 'react';
+import { cloneElement, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactElement } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { GitHubCalendar } from 'react-github-calendar';
@@ -11,7 +11,7 @@ const GITHUB_USERNAME = links.githubHandle;
 
 type BlockElement = Parameters<NonNullable<ComponentProps<typeof GitHubCalendar>['renderBlock']>>[0];
 
-const SCALE_BY_LEVEL = [0.48, 0.68, 0.82, 0.94, 1.06] as const;
+const SCALE_BY_LEVEL = [0.7, 0.82, 0.9, 0.98, 1.08] as const;
 
 function styleNodeBlock(
   block: BlockElement,
@@ -55,33 +55,55 @@ const GitHubContributions = () => {
   const { isMinimalist } = useTheme();
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState<number>(currentYear);
+  const calendarScrollRef = useRef<HTMLDivElement>(null);
+  const autoScrolledRef = useRef(false);
 
   const yearOptions = useMemo<number[]>(
     () => [currentYear, currentYear - 1],
     [currentYear],
   );
 
-  return (
-    <section id="github" className="relative overflow-hidden bg-bg-primary/75 px-6 py-20">
-      {!isMinimalist && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/20 blur-3xl"
-        />
-      )}
+  // On phones the calendar is wider than the panel. Start at the most recent
+  // weeks instead of January, where the year is mostly empty.
+  useEffect(() => {
+    autoScrolledRef.current = false;
+    const el = calendarScrollRef.current;
+    if (!el) return;
 
-      <div className="relative mx-auto max-w-5xl">
-        <SectionHeading
-          title="Live GitHub Contributions"
-          icon={<GithubIcon width={30} height={30} className="text-primary-light" />}
-        >
-          <p className="mx-auto max-w-xl text-sm font-light leading-relaxed text-text-secondary sm:text-base">
+    const scrollToLatest = () => {
+      if (autoScrolledRef.current || window.innerWidth >= 1280) return;
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+      el.scrollLeft = el.scrollWidth;
+      autoScrolledRef.current = true;
+    };
+
+    const frame = requestAnimationFrame(scrollToLatest);
+    const timer = window.setTimeout(scrollToLatest, 900);
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(scrollToLatest);
+    if (observer && el.firstElementChild) observer.observe(el.firstElementChild);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      observer?.disconnect();
+    };
+  }, [year]);
+
+  return (
+    <section
+      id="github"
+      className="relative overflow-hidden border-t border-border/50 px-6 py-20 md:px-10 md:py-28"
+    >
+      <div className="relative mx-auto max-w-7xl">
+        <SectionHeading title="Live GitHub Contributions">
+          <p>
             Daily commit and repository activity synced from{' '}
             <a
               href={links.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary-soft transition-colors hover:text-primary-light"
+              className="text-primary-soft underline decoration-primary-soft/30 underline-offset-4 transition-colors hover:text-primary-light hover:decoration-primary-light"
             >
               @{GITHUB_USERNAME}
             </a>
@@ -93,12 +115,13 @@ const GitHubContributions = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="rounded-2xl border border-border bg-bg-card/90 shadow-xl backdrop-blur"
+          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="relative border border-border/70 bg-bg-card/50 shadow-[0_32px_80px_-52px_rgba(0,0,0,0.9)]"
         >
           {/* Card header */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-7">
-            <span className="text-xs font-medium uppercase tracking-[0.16em] text-text-secondary">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 px-5 py-4 sm:px-7">
+            <span className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.2em] text-text-secondary">
+              <GithubIcon width={14} height={14} />
               Contribution Activity
             </span>
 
@@ -106,7 +129,7 @@ const GitHubContributions = () => {
               <div
                 role="group"
                 aria-label="Filter contributions by year"
-                className="inline-flex items-center rounded-lg border border-border bg-bg-primary/60 p-1"
+                className="inline-flex items-center border border-border/70 bg-bg-primary/50 p-1"
               >
                 {yearOptions.map((optionYear) => {
                   const active = year === optionYear;
@@ -116,9 +139,9 @@ const GitHubContributions = () => {
                       type="button"
                       onClick={() => setYear(optionYear)}
                       aria-pressed={active}
-                      className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light ${
+                      className={`px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light ${
                         active
-                          ? 'bg-primary text-white shadow-sm'
+                          ? 'bg-primary text-white'
                           : 'text-text-secondary hover:text-text-primary'
                       }`}
                     >
@@ -132,17 +155,20 @@ const GitHubContributions = () => {
                 href={links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+                className="inline-flex items-center gap-1.5 border border-border/70 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
               >
                 View Profile
-                <ArrowUpRight size={14} aria-hidden="true" />
+                <ArrowUpRight size={13} aria-hidden="true" />
               </a>
             </div>
           </div>
 
           {/* Calendar body */}
-          <div className="px-5 py-6 sm:px-7 sm:py-8">
-            <div className="flex min-h-[168px] items-center overflow-x-auto pb-1 md:justify-center">
+          <div className="px-5 py-7 sm:px-7 sm:py-9">
+            <div
+              ref={calendarScrollRef}
+              className="flex min-h-[168px] items-center overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,transparent,black_2.5rem)] xl:justify-center xl:[mask-image:none]"
+            >
               <div className="text-text-primary">
                 <GitHubCalendar
                   username={GITHUB_USERNAME}
@@ -150,12 +176,12 @@ const GitHubContributions = () => {
                   colorScheme={isMinimalist ? 'light' : 'dark'}
                   theme={
                     isMinimalist
-                      ? { light: ['#f5f5f4', '#d6d3d1', '#a8a29e', '#57534e', '#1c1917'] }
-                      : { dark: ['#2a1740', '#6d28d9', '#8b5cf6', '#a78bfa', '#e9d5ff'] }
+                      ? { light: ['#e0dedb', '#d6d3d1', '#a8a29e', '#57534e', '#1c1917'] }
+                      : { dark: ['#3a2747', '#6d28d9', '#8b5cf6', '#a78bfa', '#e9d5ff'] }
                   }
-                  blockSize={12}
+                  blockSize={14}
                   blockMargin={4}
-                  blockRadius={6}
+                  blockRadius={7}
                   fontSize={12}
                   showWeekdayLabels={['mon', 'wed', 'fri']}
                   renderBlock={(block, activity) =>
@@ -178,7 +204,7 @@ const GitHubContributions = () => {
               </div>
             </div>
 
-            <p className="mt-3 text-center text-[11px] text-text-secondary/75 md:hidden">
+            <p className="mt-3 text-center text-[10px] tracking-wide text-text-secondary xl:hidden">
               Scroll horizontally to view the full calendar
             </p>
           </div>

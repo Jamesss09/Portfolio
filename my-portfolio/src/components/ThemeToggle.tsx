@@ -31,7 +31,7 @@ const ThemeToggle = ({ collapsed = false, className }: ThemeToggleProps) => {
       title={`Switch to ${nextLabel} theme`}
       aria-pressed={isMinimalist}
       className={cn(
-        'inline-flex items-center gap-2 rounded-full border border-border bg-bg-card/90 px-3 py-2 text-sm font-medium text-text-secondary shadow-sm backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        'inline-flex items-center gap-2 rounded-sm border border-border/80 bg-bg-card/40 px-2.5 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-text-secondary backdrop-blur-sm transition-colors hover:border-primary/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         collapsed && 'justify-center px-0 w-full',
         className
       )}

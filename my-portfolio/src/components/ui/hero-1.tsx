@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import heroPhoto from "../../assets/james-hero.webp";
 import { identity, profile } from "../../../shared/portfolio";
 
@@ -54,7 +55,15 @@ const SWAP_DURATION = 0.55;
 const SWAP_LOCK_MS = 600;
 
 const cardFocusRing =
-  "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary rounded-sm";
+  "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary";
+
+/** Fine corner marks that make the plates read as framed prints. */
+const PlateCorner = ({ className }: { className: string }) => (
+  <span
+    aria-hidden
+    className={`pointer-events-none absolute size-4 border-primary-soft/45 ${className}`}
+  />
+);
 
 export function Hero({
   eyebrow = "Innovate Without Limits",
@@ -103,83 +112,84 @@ export function Hero({
   return (
     <section
       id="hero"
-      className="relative mx-auto flex min-h-[calc(100vh-40px)] w-full max-w-6xl items-center px-6 pb-20 pt-32 md:px-10 md:pt-40"
+      className="relative mx-auto flex min-h-[calc(100vh-64px)] w-full max-w-7xl items-center px-6 pb-24 pt-24 md:px-10 md:pt-28 lg:pt-32"
     >
-      <div className="grid w-full items-center gap-14 text-left md:grid-cols-[1.1fr_0.9fr] md:gap-12">
+      <div className="grid w-full items-center gap-14 md:grid-cols-[1.05fr_0.95fr] md:gap-12 lg:gap-20">
         {/* ——— Editorial copy ——— */}
         <div>
-          {eyebrow && (
-            <div
-              className="animate-fade-in flex items-center gap-4 opacity-0"
-              style={{ animationDelay: "0ms" }}
-            >
-              <span
-                aria-hidden
-                className="h-px w-10 bg-text-secondary/50"
-              />
-              <span className="text-[11px] font-medium uppercase tracking-[0.32em] text-text-secondary">
-                {eyebrow}
-              </span>
-            </div>
-          )}
-
           <h1
-            className="animate-fade-in mt-6 font-display text-5xl font-medium leading-[0.95] tracking-tight text-text-primary opacity-0 sm:text-7xl lg:text-8xl"
-            style={{ animationDelay: "120ms" }}
+            className="animate-fade-in font-display text-[clamp(3.45rem,7.2vw,6.5rem)] font-medium leading-[0.92] tracking-[-0.02em] text-text-primary opacity-0"
+            style={{ animationDelay: "80ms" }}
           >
             {title}
           </h1>
 
           <p
-            className="animate-fade-in mt-6 max-w-md text-base font-light leading-relaxed text-text-secondary opacity-0 md:text-lg"
-            style={{ animationDelay: "240ms" }}
+            className="animate-fade-in mt-7 max-w-md text-base font-light leading-relaxed text-text-secondary opacity-0 md:text-lg"
+            style={{ animationDelay: "220ms" }}
           >
             {subtitle}
           </p>
 
           <div
             aria-hidden
-            className="animate-fade-in mt-8 h-px w-full max-w-md bg-border opacity-0"
-            style={{ animationDelay: "320ms" }}
+            className="animate-fade-in mt-8 h-px w-full max-w-md bg-border/80 opacity-0"
+            style={{ animationDelay: "300ms" }}
           />
 
           {ctaLabel && (
             <div
-              className="animate-fade-in mt-8 flex flex-wrap items-center gap-8 opacity-0"
-              style={{ animationDelay: "400ms" }}
+              className="animate-fade-in mt-8 flex flex-wrap items-center gap-x-7 gap-y-4 opacity-0"
+              style={{ animationDelay: "380ms" }}
             >
               <a
                 href={ctaHref}
-                className="bg-text-primary px-8 py-3.5 text-[12px] font-medium uppercase tracking-[0.22em] text-bg-primary transition-opacity duration-300 hover:opacity-85"
+                className="group inline-flex items-center gap-3 bg-text-primary px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-bg-primary transition-colors duration-300 hover:bg-primary-soft"
               >
                 {ctaLabel}
+                <ArrowUpRight
+                  size={14}
+                  aria-hidden
+                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
               </a>
               <a
                 href="#projects"
-                className="text-[12px] font-medium uppercase tracking-[0.22em] text-text-primary underline underline-offset-8 decoration-text-secondary/50 transition-colors hover:decoration-text-primary"
+                className="group inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-text-primary underline decoration-text-secondary/50 decoration-1 underline-offset-8 transition-colors hover:decoration-text-primary"
               >
                 View Projects
+                <ArrowDown
+                  size={13}
+                  aria-hidden
+                  className="transition-transform duration-300 group-hover:translate-y-0.5"
+                />
               </a>
             </div>
           )}
 
           <p
-            className="animate-fade-in mt-10 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.24em] text-text-secondary opacity-0"
-            style={{ animationDelay: "520ms" }}
+            className="animate-fade-in mt-10 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.26em] text-text-secondary opacity-0"
+            style={{ animationDelay: "500ms" }}
           >
             <span
               aria-hidden
-              className="inline-block h-1.5 w-1.5 rounded-full bg-[#c4a76a]"
+              className="inline-block size-1.5 rotate-45 bg-accent-gold"
             />
             Build Projects With Me
           </p>
         </div>
 
         {/* ——— Swappable photo + Opportunities deck (front/back) ——— */}
-        <div
-          className="animate-fade-in mx-auto w-full max-w-sm opacity-0 md:mx-0 md:ml-auto"
-          style={{ animationDelay: "300ms" }}
-        >
+        <div className="animate-fade-in mx-auto w-full max-w-sm opacity-0 md:mx-0 md:ml-auto" style={{ animationDelay: "280ms" }}>
+          {eyebrow && (
+            <div className="mb-5 flex items-center justify-between gap-6 border-t border-border/70 pt-4">
+              <span className="text-[10px] font-medium uppercase tracking-[0.3em] text-text-secondary">
+                {eyebrow}
+              </span>
+              <span aria-hidden className="h-px flex-1 bg-border/70" />
+            </div>
+          )}
+
           <div
             role="button"
             tabIndex={0}
@@ -213,9 +223,11 @@ export function Hero({
                 <div className="relative">
                   <div
                     aria-hidden
-                    className="absolute -right-3 -top-3 h-full w-full border border-border"
+                    className="absolute -right-3 -top-3 h-full w-full border border-border/70"
                   />
-                  <div className="relative border border-border bg-bg-card p-2">
+                  <div className="relative border border-border/80 bg-bg-card p-2">
+                    <PlateCorner className="-left-px -top-px border-l border-t" />
+                    <PlateCorner className="-bottom-px -right-px border-b border-r" />
                     {/* Fixed height + crop so the photo card matches the
                         Opportunities card's size instead of its tall 2:3 ratio.
                         object-top keeps the face in frame. */}
@@ -246,25 +258,36 @@ export function Hero({
                 <div className="relative">
                   <div
                     aria-hidden
-                    className="absolute -right-3 -top-3 h-full w-full border border-border"
+                    className="absolute -right-3 -top-3 h-full w-full border border-border/70"
                   />
-                  <div className="relative border border-border bg-bg-card p-8">
+                  <div className="relative border border-border/80 bg-bg-card p-7 sm:p-8">
+                    <PlateCorner className="-left-px -top-px border-l border-t" />
+                    <PlateCorner className="-bottom-px -right-px border-b border-r" />
                     <div className="flex items-center gap-4">
-                      <span aria-hidden className="h-px w-8 bg-text-secondary/50" />
-                      <span className="text-[11px] font-medium uppercase tracking-[0.32em] text-text-secondary">
+                      <span
+                        aria-hidden
+                        className="inline-block size-1.5 rotate-45 bg-accent-gold"
+                      />
+                      <span className="text-[10px] font-medium uppercase tracking-[0.3em] text-text-secondary">
                         Open to Opportunities
                       </span>
                     </div>
 
-                    <dl className="mt-6 divide-y divide-border">
+                    <dl className="mt-6 divide-y divide-border/70">
                       {opportunityRows.map((row) => (
-                        <div key={row.label} className="flex items-baseline justify-between gap-6 py-3.5">
-                          <dt className="text-[11px] font-medium uppercase tracking-[0.24em] text-text-secondary">
+                        <div
+                          key={row.label}
+                          className="flex items-baseline justify-between gap-6 py-3.5"
+                        >
+                          <dt className="text-[10px] font-medium uppercase tracking-[0.22em] text-text-secondary">
                             {row.label}
                           </dt>
                           <dd className="flex items-center gap-2 text-right text-sm font-light text-text-primary">
                             {'withDot' in row && row.withDot && (
-                              <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-[#c4a76a]" />
+                              <span
+                                aria-hidden
+                                className="inline-block size-1.5 rounded-full bg-accent-gold"
+                              />
                             )}
                             {row.value}
                           </dd>
@@ -277,8 +300,9 @@ export function Hero({
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.25em] text-text-secondary">
-            <span>{swapped ? "Open to Opportunities — 2026" : " Meet James— 2026"}</span>
+          <div className="mt-4 flex items-center justify-between gap-4 border-t border-border/60 pt-3 text-[10px] font-medium uppercase tracking-[0.25em] text-text-secondary">
+            <span>{swapped ? "Open to Opportunities — 2026" : "Meet James — 2026"}</span>
+            <span aria-hidden className="h-1 w-1 rounded-full bg-primary-soft/70" />
           </div>
         </div>
       </div>

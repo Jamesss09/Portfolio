@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   X,
@@ -44,7 +45,7 @@ const LinkButton = ({ link }: { link: ProjectLink }) => {
       href={link.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 rounded-full border border-primary/50 bg-primary/10 px-4 py-2 text-sm font-medium text-primary-soft transition-colors hover:bg-primary/20 focus-visible:border-primary-light focus-visible:outline-none"
+      className="inline-flex items-center gap-2 border border-primary/50 bg-primary/10 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-soft transition-colors hover:bg-primary/20 hover:text-text-primary focus-visible:border-primary-light focus-visible:outline-none"
     >
       <Icon width={16} height={16} />
       {link.label}
@@ -132,7 +133,7 @@ const ProjectDetailModal = ({
 
   const links: readonly ProjectLink[] = details.links ?? [];
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
@@ -161,7 +162,7 @@ const ProjectDetailModal = ({
                 ? { duration: 0 }
                 : { type: 'spring', stiffness: 260, damping: 28, mass: 0.9 }
             }
-            className="relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl border border-border bg-bg-card shadow-2xl sm:rounded-2xl"
+            className="relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden border border-border/80 bg-bg-card shadow-2xl"
           >
             {/* Header */}
             <div className="flex items-start gap-4 border-b border-border p-5 sm:p-6">
@@ -170,17 +171,17 @@ const ProjectDetailModal = ({
                   src={image}
                   alt=""
                   aria-hidden="true"
-                  className="size-14 shrink-0 rounded-xl border border-border bg-bg-dark object-contain p-1.5"
+                  className="size-14 shrink-0 border border-border/70 bg-bg-dark object-contain p-1.5"
                 />
               )}
               <div className="min-w-0 flex-1">
                 <h2
                   id="project-detail-title"
-                  className="text-lg font-bold leading-snug text-text-primary sm:text-xl"
+                  className="font-display text-[22px] font-medium leading-[1.15] text-text-primary sm:text-2xl"
                 >
                   {name}
                 </h2>
-                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary-soft">
+                <span className="mt-2 inline-flex items-center gap-1.5 border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-primary-soft">
                   <span className="size-1.5 rounded-full bg-green-400" />
                   {status}
                 </span>
@@ -190,7 +191,7 @@ const ProjectDetailModal = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close project details"
-                className="grid size-9 shrink-0 place-items-center rounded-full border border-border text-text-secondary transition-colors hover:border-primary/50 hover:bg-primary/10 hover:text-primary-soft focus-visible:border-primary-light focus-visible:outline-none"
+                className="grid size-9 shrink-0 place-items-center border border-border/70 text-text-secondary transition-colors hover:border-primary/50 hover:bg-primary/10 hover:text-primary-soft focus-visible:border-primary-light focus-visible:outline-none"
               >
                 <X size={18} aria-hidden="true" />
               </button>
@@ -233,7 +234,7 @@ const ProjectDetailModal = ({
                         src={src}
                         loading="lazy"
                         alt={`${name} — screenshot ${i + 1}`}
-                        className="w-full rounded-lg border border-border bg-bg-dark object-cover"
+                        className="w-full border border-border/70 bg-bg-dark object-cover"
                       />
                     ))}
                   </div>
@@ -249,7 +250,7 @@ const ProjectDetailModal = ({
                         {group.items.map((item) => (
                           <span
                             key={item}
-                            className="rounded-full bg-primary/10 border border-primary/30 px-2.5 py-0.5 text-xs text-text-primary"
+                            className="border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs text-text-primary"
                           >
                             {item}
                           </span>
@@ -279,7 +280,7 @@ const ProjectDetailModal = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="ml-auto inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:border-primary/50 hover:text-primary-soft focus-visible:border-primary-light focus-visible:outline-none"
+                className="ml-auto inline-flex items-center gap-2 border border-border/70 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-secondary transition-colors hover:border-primary/50 hover:text-primary-soft focus-visible:border-primary-light focus-visible:outline-none"
               >
                 <X size={16} aria-hidden="true" />
                 Back to Projects
@@ -288,7 +289,8 @@ const ProjectDetailModal = ({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 };
 

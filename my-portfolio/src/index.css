@@ -39,6 +39,8 @@
   --color-primary-soft: #a78bfa;
   --color-text-primary: #f5f3ff;
   --color-text-secondary: #a9a1b5;
+  /* Single warm accent used sparingly (status dot / highlight) */
+  --color-accent-gold: #c4a76a;
 
   /* Luxury editorial type */
   --font-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
@@ -209,9 +211,100 @@
   }
 }
 
+/* Typing indicator — a soft vertical drift instead of a rubbery bounce */
+@keyframes typing-dot {
+  0%,
+  70%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.animate-typing-dot {
+  animation: typing-dot 1.15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 /* Portfolio type — Inter body, Cormorant Garamond display (matches Hero) */
 body {
   font-family: var(--font-sans);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Paper grain over the whole surface — fixed so it doesn't swim while scrolling. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+}
+
+.theme-minimalist body::after {
+  opacity: 0.022;
+  mix-blend-mode: multiply;
+}
+
+/* Browser surfaces belong to the palette too. */
+::selection {
+  background-color: rgb(139 92 246 / 0.38);
+  color: var(--color-text-primary);
+}
+
+.theme-minimalist ::selection {
+  background-color: rgb(28 25 23 / 0.16);
+  color: #1c1917;
+}
+
+html {
+  scrollbar-color: var(--color-primary) transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgb(139 92 246 / 0.38);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(167 139 250 / 0.6);
+}
+
+.theme-minimalist ::-webkit-scrollbar-thumb {
+  background-color: rgb(28 25 23 / 0.24);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--color-primary-soft);
+}
+
+.theme-minimalist input,
+.theme-minimalist textarea,
+.theme-minimalist select {
+  caret-color: #1c1917;
 }
 
 /* Smooth anchor navigation (also used by Jamelet's action links) */
@@ -227,5 +320,12 @@ section[id] {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

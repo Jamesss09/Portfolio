@@ -100,12 +100,13 @@ const Projects = () => {
   const detailProject = projects.find((project) => project.id === detailId);
 
   return (
-    <section id="projects" className="bg-bg-primary/75 px-6 py-20">
-      <div className="mx-auto max-w-7xl">
+    <section
+      id="projects"
+      className="relative border-t border-border/50 px-6 py-20 md:px-10 md:py-28"
+    >
+      <div className="mx-auto w-full max-w-7xl">
         <SectionHeading title="Projects">
-          <p className="mx-auto max-w-xl text-sm font-light leading-relaxed text-text-secondary sm:text-base">
-            Selected work across web, mobile, and applied machine learning.
-          </p>
+          <p>Selected work across web, mobile, and applied machine learning.</p>
         </SectionHeading>
 
         <div
@@ -120,104 +121,118 @@ const Projects = () => {
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
         >
           {/* Perspective stage */}
-          <div
-            className="relative h-[280px] overflow-hidden sm:h-[360px] lg:h-[420px]"
-            style={{ perspective: '1400px', perspectiveOrigin: '50% 48%' }}
-          >
-            {projects.map((project, projectIndex) => {
-              const offset = relativeOffset(projectIndex);
-              const active = offset === 0;
-              const nearby = Math.abs(offset) <= 1;
-              const side = offset < 0 ? -1 : 1;
-              const x = active
-                ? '-50%'
-                : side < 0
-                  ? compact
-                    ? '-112%'
-                    : '-116%'
-                  : compact
-                    ? '12%'
-                    : '16%';
+          <div className="relative border-y border-border/60 bg-bg-dark/20 py-6 sm:py-8">
+            <div
+              className="relative h-[300px] overflow-hidden sm:h-[460px] lg:h-[480px]"
+              style={{ perspective: '1400px', perspectiveOrigin: '50% 48%' }}
+            >
+              {projects.map((project, projectIndex) => {
+                const offset = relativeOffset(projectIndex);
+                const active = offset === 0;
+                const nearby = Math.abs(offset) <= 1;
+                const side = offset < 0 ? -1 : 1;
+                const x = active
+                  ? '-50%'
+                  : side < 0
+                    ? compact
+                      ? '-112%'
+                      : '-116%'
+                    : compact
+                      ? '12%'
+                      : '16%';
 
-              return (
-                <motion.button
-                  key={project.id}
-                  type="button"
-                  initial={false}
-                  animate={{
-                    x,
-                    y: '-50%',
-                    scale: active ? 1 : compact ? 0.84 : 0.78,
-                    rotateY: reducedMotion || active ? 0 : side * -30,
-                    opacity: active ? 1 : nearby ? 0.48 : 0,
-                    z: active ? 0 : -130,
-                  }}
-                  transition={
-                    reducedMotion
-                      ? { duration: 0 }
-                      : { type: 'spring', stiffness: 240, damping: 28, mass: 0.85 }
-                  }
-                  drag={active ? 'x' : false}
-                  dragConstraints={{ left: 0, right: 0 }}
-                  dragElastic={0.13}
-                  dragMomentum={false}
-                  onDragEnd={(_event, info) => {
-                    if (info.offset.x <= -DRAG_THRESHOLD) navigate(1);
-                    else if (info.offset.x >= DRAG_THRESHOLD) navigate(-1);
-                  }}
-                  onClick={() => {
-                    if (active) setDetailId(project.id);
-                    else navigate(side as 1 | -1);
-                  }}
-                  aria-current={active ? 'true' : undefined}
-                  aria-label={
-                    active
-                      ? `Open case study for ${project.name}`
-                      : `Bring ${project.name} into focus`
-                  }
-                  tabIndex={nearby ? 0 : -1}
-                  className={`absolute left-1/2 top-1/2 w-[76%] max-w-[640px] overflow-hidden border bg-bg-card text-left shadow-2xl [transform-style:preserve-3d] sm:w-[64%] lg:w-[48%] ${
-                    active
-                      ? 'z-20 cursor-grab border-primary/60 active:cursor-grabbing'
-                      : 'z-10 cursor-pointer border-border hover:border-primary/50'
-                  }`}
-                  style={{ pointerEvents: nearby ? 'auto' : 'none' }}
-                >
-                  <div className="relative aspect-[16/10] overflow-hidden bg-bg-dark">
-                    <img
-                      src={project.image}
-                      alt={`${project.name} project artwork`}
-                      draggable={false}
-                      className={`h-full w-full object-contain p-4 transition-[filter,transform] duration-500 sm:p-6 ${
-                        active ? 'scale-100' : 'scale-95 grayscale-[35%]'
-                      }`}
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-bg-primary via-transparent to-transparent"
-                    />
-                    <span className="absolute left-4 top-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-text-secondary sm:left-6 sm:top-6">
-                      Project {String(projectIndex + 1).padStart(2, '0')}
-                    </span>
-                    <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
-                      <p className="max-w-2xl font-display text-lg font-medium leading-tight text-text-primary sm:text-2xl">
-                        {project.name}
-                      </p>
+                return (
+                  <motion.button
+                    key={project.id}
+                    type="button"
+                    initial={false}
+                    animate={{
+                      x,
+                      y: '-50%',
+                      scale: active ? 1 : compact ? 0.84 : 0.78,
+                      rotateY: reducedMotion || active ? 0 : side * -30,
+                      opacity: active ? 1 : nearby ? 0.48 : 0,
+                      z: active ? 0 : -130,
+                    }}
+                    transition={
+                      reducedMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 240, damping: 28, mass: 0.85 }
+                    }
+                    drag={active ? 'x' : false}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.13}
+                    dragMomentum={false}
+                    onDragEnd={(_event, info) => {
+                      if (info.offset.x <= -DRAG_THRESHOLD) navigate(1);
+                      else if (info.offset.x >= DRAG_THRESHOLD) navigate(-1);
+                    }}
+                    onClick={() => {
+                      if (active) setDetailId(project.id);
+                      else navigate(side as 1 | -1);
+                    }}
+                    aria-current={active ? 'true' : undefined}
+                    aria-label={
+                      active
+                        ? `Open case study for ${project.name}`
+                        : `Bring ${project.name} into focus`
+                    }
+                    tabIndex={nearby ? 0 : -1}
+                    className={`absolute left-1/2 top-1/2 w-[76%] max-w-[660px] overflow-hidden border bg-bg-card text-left shadow-[0_38px_80px_-36px_rgba(0,0,0,0.92)] [transform-style:preserve-3d] sm:w-[64%] lg:w-[48%] ${
+                      active
+                        ? 'z-20 cursor-grab border-primary/60 active:cursor-grabbing'
+                        : 'z-10 cursor-pointer border-border/70 hover:border-primary/50'
+                    }`}
+                    style={{ pointerEvents: nearby ? 'auto' : 'none' }}
+                  >
+                    <div className="relative aspect-[16/9] overflow-hidden border-b border-border/50 bg-bg-primary">
+                      <img
+                        src={project.image}
+                        alt={`${project.name} project artwork`}
+                        draggable={false}
+                        className={`h-full w-full object-contain p-4 transition-[filter,transform] duration-500 sm:p-6 ${
+                          active ? 'scale-100' : 'scale-95 grayscale-[35%]'
+                        }`}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-bg-primary/45 via-transparent to-transparent"
+                      />
                     </div>
-                  </div>
-                </motion.button>
-              );
-            })}
+                    <div
+                      className={`flex items-end gap-4 px-4 py-4 transition-opacity duration-300 sm:px-6 ${
+                        active ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <span className="block text-[9px] font-semibold uppercase tracking-[0.24em] text-text-secondary">
+                          Project {String(projectIndex + 1).padStart(2, '0')}
+                        </span>
+                        <p className="mt-1.5 line-clamp-4 font-display text-lg font-medium leading-tight text-text-primary sm:text-2xl">
+                          {project.name}
+                        </p>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className={`mb-1 h-px w-6 shrink-0 transition-colors ${
+                          active ? 'bg-primary-soft' : 'bg-border'
+                        }`}
+                      />
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Navigation */}
           {count > 1 && (
-            <div className="mt-3 flex items-center justify-center gap-6">
+            <div className="mt-4 flex items-center justify-center gap-6">
               <button
                 type="button"
                 onClick={() => navigate(-1)}
                 aria-label="Previous project"
-                className="grid size-10 place-items-center border border-border text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+                className="grid size-10 place-items-center border border-border/70 bg-bg-card/25 text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
               >
                 <ChevronLeft size={19} aria-hidden="true" />
               </button>
@@ -230,10 +245,10 @@ const Projects = () => {
                     onClick={() => goTo(projectIndex)}
                     aria-label={`Show ${project.name}`}
                     aria-current={projectIndex === index ? 'true' : undefined}
-                    className={`h-1.5 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light ${
+                    className={`h-px transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light ${
                       projectIndex === index
-                        ? 'w-8 bg-primary-soft'
-                        : 'w-4 bg-border hover:bg-primary/50'
+                        ? 'w-10 bg-primary-soft'
+                        : 'w-5 bg-border hover:bg-primary/50'
                     }`}
                   />
                 ))}
@@ -243,7 +258,7 @@ const Projects = () => {
                 type="button"
                 onClick={() => navigate(1)}
                 aria-label="Next project"
-                className="grid size-10 place-items-center border border-border text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+                className="grid size-10 place-items-center border border-border/70 bg-bg-card/25 text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
               >
                 <ChevronRight size={19} aria-hidden="true" />
               </button>
@@ -256,7 +271,7 @@ const Projects = () => {
         </div>
 
         {/* Details for the focused project stay flat and fully readable. */}
-        <div className="mx-auto mt-10 max-w-5xl border-y border-border py-8 sm:py-10">
+        <div className="mx-auto mt-12 max-w-6xl border-y border-border/70 py-9 sm:py-11">
           <AnimatePresence mode="wait" initial={false}>
             <motion.article
               key={current.id}
@@ -267,7 +282,7 @@ const Projects = () => {
               className="grid gap-7 lg:grid-cols-[1.35fr_0.65fr] lg:gap-12"
             >
               <div>
-                <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-secondary">
+                <div className="flex flex-wrap items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-text-secondary">
                   <span>Project {String(index + 1).padStart(2, '0')}</span>
                   <span aria-hidden="true" className="h-px w-8 bg-border" />
                   <span className="inline-flex items-center gap-2">
@@ -288,19 +303,19 @@ const Projects = () => {
                   {current.tech.map((tech) => (
                     <span
                       key={tech}
-                      className="border border-border px-2.5 py-1 text-xs text-text-secondary"
+                      className="border border-border/70 px-2.5 py-1 text-[10px] uppercase tracking-[0.08em] text-text-secondary"
                     >
                       {tech}
                     </span>
                   ))}
                 </div>
-                <div className="flex flex-wrap gap-x-5 gap-y-3">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                   <button
                     type="button"
                     onClick={() => setDetailId(current.id)}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-primary-light transition-colors hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+                    className="inline-flex items-center gap-2 border border-primary/50 bg-primary/10 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-soft transition-colors hover:bg-primary/20 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
                   >
-                    <Eye size={16} aria-hidden="true" />
+                    <Eye size={14} aria-hidden="true" />
                     View Case Study
                   </button>
                   {currentLinks.map((link) => {
@@ -311,11 +326,11 @@ const Projects = () => {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-primary-light transition-colors hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+                        className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-soft transition-colors hover:text-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
                       >
-                        <Icon size={16} aria-hidden="true" />
+                        <Icon size={14} aria-hidden="true" />
                         {link.label}
-                        <ArrowUpRight size={14} aria-hidden="true" />
+                        <ArrowUpRight size={12} aria-hidden="true" />
                       </a>
                     );
                   })}
@@ -323,11 +338,11 @@ const Projects = () => {
                     href={current.repo}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+                    className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
                   >
-                    <GithubIcon width={16} height={16} />
+                    <GithubIcon width={14} height={14} />
                     GitHub
-                    <ArrowUpRight size={14} aria-hidden="true" />
+                    <ArrowUpRight size={12} aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -340,7 +355,7 @@ const Projects = () => {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.15 }}
-          className="mt-9 text-center text-sm text-text-secondary"
+          className="mt-8 text-center text-sm font-light text-text-secondary"
         >
           {projectsFooter}
         </motion.p>

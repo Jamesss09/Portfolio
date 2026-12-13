@@ -18,22 +18,23 @@ const ResumeCard = () => {
     <motion.a
       href={RESUME_URL}
       download={RESUME_FILENAME}
-      whileHover={{ y: -4 }}
-      className="group flex items-center gap-4 rounded-xl border border-border bg-bg-card/80 p-4 backdrop-blur-sm transition-colors hover:border-primary/50 focus-visible:border-primary-light focus-visible:outline-none"
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.25 }}
+      className="group flex flex-wrap items-center gap-x-4 gap-y-3 border border-border/70 bg-bg-card/35 px-4 py-4 transition-colors hover:border-primary/60 focus-visible:border-primary-light focus-visible:outline-none"
       aria-label={`Download resume (${RESUME_FILENAME})`}
     >
-      <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/10 text-primary-light transition-colors group-hover:bg-primary/20">
-        <FileText size={20} aria-hidden="true" />
+      <span className="grid size-10 shrink-0 place-items-center border border-primary/30 bg-primary/10 text-primary-light transition-colors group-hover:bg-primary/20">
+        <FileText size={18} aria-hidden="true" />
       </span>
 
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-text-primary">My Resume</span>
-        <span className="block text-xs text-text-secondary">
+        <span className="block text-[11px] tracking-wide text-text-secondary">
           PDF · Curriculum Vitae · Available on request
         </span>
       </span>
 
-      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary-soft transition-colors group-hover:bg-primary/20">
+      <span className="inline-flex w-full basis-full items-center gap-2 border-t border-border/50 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-soft transition-colors group-hover:text-primary-light sm:w-auto sm:basis-auto sm:border-t-0 sm:pt-0">
         <Download size={13} aria-hidden="true" />
         Download Resume
       </span>

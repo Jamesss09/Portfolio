@@ -2,48 +2,89 @@ import { motion } from 'framer-motion';
 import SectionHeading from './ui/SectionHeading';
 import { learningJourney, projects } from '../../shared/portfolio';
 
+const columnReveal = {
+  hidden: { opacity: 0, y: 20 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: 'easeOut' as const, staggerChildren: 0.06 },
+  },
+};
+
+const rowReveal = {
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: 'easeOut' as const } },
+};
+
 const Learning = () => {
   return (
-    <section id="learning" className="py-20 px-6 bg-bg-dark/75">
-      <div className="max-w-3xl mx-auto">
+    <section
+      id="learning"
+      className="relative border-t border-border/50 bg-bg-dark/35 px-6 py-20 md:px-10 md:py-28"
+    >
+      <div className="mx-auto w-full max-w-7xl">
         <SectionHeading title="My Journey" />
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="bg-bg-card border border-border rounded-xl p-6 sm:p-8 shadow-lg space-y-8"
+          variants={columnReveal}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.15 }}
+          className="grid gap-12 border-t border-border/70 pt-10 lg:grid-cols-2 lg:gap-0 lg:border-t-0 lg:pt-0"
         >
-          <div>
-            <h3 className="text-sm font-medium uppercase tracking-[0.2em] text-text-secondary mb-4">
+          {/* What I've built */}
+          <div className="lg:pr-14">
+            <h3 className="text-[10px] font-medium uppercase tracking-[0.24em] text-text-secondary">
               What I&apos;ve built
             </h3>
-            <ul className="space-y-4">
+            <ul className="mt-6 space-y-0">
               {projects.map((project) => (
-                <li key={project.id} className="border-b border-border pb-4 last:border-0 last:pb-0">
+                <motion.li
+                  key={project.id}
+                  variants={rowReveal}
+                  className="border-b border-border/60 py-5 first:border-t first:border-border/60"
+                >
                   <div className="flex items-baseline justify-between gap-4">
-                    <p className="text-base font-medium text-text-primary">{project.name}</p>
-                    <span className="shrink-0 text-xs font-medium uppercase tracking-wider text-text-secondary">
+                    <p className="font-display text-xl font-medium leading-tight text-text-primary sm:text-2xl">
+                      {project.name}
+                    </p>
+                    <span className="shrink-0 text-[9px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
                       {project.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-light text-text-secondary">{project.summary}</p>
-                </li>
+                  <p className="mt-2 text-sm font-light leading-relaxed text-text-secondary">
+                    {project.summary}
+                  </p>
+                </motion.li>
               ))}
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-sm font-medium uppercase tracking-[0.2em] text-text-secondary mb-4">
+          {/* What I'm learning */}
+          <div className="lg:border-l lg:border-border/70 lg:pl-14">
+            <h3 className="text-[10px] font-medium uppercase tracking-[0.24em] text-text-secondary">
               What I&apos;m learning
             </h3>
-            <ul className="space-y-4">
+            <ul className="mt-6 space-y-0">
               {learningJourney.map((item) => (
-                <li key={item.name}>
-                  <h4 className="text-lg font-medium text-text-primary">{item.name}</h4>
-                  <p className="text-sm font-light text-text-secondary">{item.note}</p>
-                </li>
+                <motion.li
+                  key={item.name}
+                  variants={rowReveal}
+                  className="group border-b border-border/60 py-5 first:border-t first:border-border/60"
+                >
+                  <div className="flex items-baseline gap-4">
+                    <span
+                      aria-hidden
+                      className="mt-2 size-1 shrink-0 rotate-45 bg-primary-soft/70 transition-colors group-hover:bg-accent-gold"
+                    />
+                    <div>
+                      <h4 className="font-display text-xl font-medium text-text-primary">
+                        {item.name}
+                      </h4>
+                      <p className="mt-1 text-sm font-light text-text-secondary">{item.note}</p>
+                    </div>
+                  </div>
+                </motion.li>
               ))}
             </ul>
           </div>

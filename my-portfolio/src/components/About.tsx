@@ -11,133 +11,162 @@ const quickFacts = [
   { label: 'Education', value: profile.education },
 ];
 
+// Break the long intro at its natural sentence boundary — same words, easier scan.
+const introParagraphs = identity.intro.split(
+  /(?<=\.)\s+(?=I approach development)/
+);
+
 const container = {
   hidden: {},
   show: { transition: { staggerChildren: 0.12 } },
 };
 
 const item = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: 'easeOut' as const } },
+  hidden: { opacity: 0, y: 22 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' as const } },
 };
 
 const About = () => {
   return (
-    <section id="about" className="py-20 px-6 bg-bg-primary/75">
-      <div className="max-w-6xl mx-auto">
+    <section id="about" className="relative py-20 md:py-28">
+      <div className="mx-auto w-full max-w-7xl px-6 md:px-10">
         <SectionHeading title="About Me" />
 
         <motion.div
           variants={container}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, amount: 0.2 }}
-          className="grid md:grid-cols-2 gap-10 items-center"
+          viewport={{ once: true, amount: 0.15 }}
+          className="grid items-start gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20"
         >
-          {/* Photo column */}
-          <motion.div variants={item} className="flex justify-center">
-            <motion.div
-              animate={{ y: [0, -12, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-              className="relative group"
-            >
-              {/* Pulsing glow behind the photo */}
-              <motion.div
-                aria-hidden
-                animate={{ opacity: [0.5, 0.9, 0.5], scale: [1, 1.08, 1] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute -inset-6 bg-primary/40 rounded-full blur-3xl"
-              />
-              <img
-                src={profilePic}
-                alt="James Carl Enquig"
-                className="relative w-56 h-56 sm:w-64 sm:h-64 object-cover rounded-full border-4 border-primary-light shadow-xl shadow-primary/30 transition-transform duration-300 group-hover:scale-105"
-              />
-            </motion.div>
+          {/* Portrait plate */}
+          <motion.div variants={item} className="relative mx-auto w-full max-w-sm lg:mx-0">
+            <div
+              aria-hidden
+              className="absolute -left-4 -top-4 h-full w-full border border-border/60"
+            />
+            <div className="relative border border-border/80 bg-bg-card p-2">
+              <div className="relative overflow-hidden border border-border/50">
+                <img
+                  src={profilePic}
+                  alt="James Carl Enquig"
+                  className="aspect-[4/5] w-full object-cover object-[50%_28%] saturate-[0.92]"
+                />
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg-primary/55 via-transparent to-transparent"
+                />
+                <span
+                  aria-hidden
+                  className="absolute bottom-3 left-3 size-1.5 rotate-45 bg-accent-gold"
+                />
+              </div>
+            </div>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -bottom-6 -right-6 h-24 w-px bg-primary-soft/20"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -bottom-6 -right-6 h-px w-24 bg-primary-soft/20"
+            />
           </motion.div>
 
-          {/* Text column */}
-          <div className="space-y-6">
-            <motion.p variants={item} className="text-text-secondary leading-relaxed">
-              {identity.intro}
-            </motion.p>
-
-            {/* Quick facts */}
-            <motion.div variants={container} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {quickFacts.map((fact) => (
-                <motion.div
-                  key={fact.label}
+          {/* Copy column */}
+          <div>
+            <div className="max-w-[64ch] space-y-5">
+              {introParagraphs.map((paragraph) => (
+                <motion.p
+                  key={paragraph.slice(0, 24)}
                   variants={item}
-                  whileHover={{ y: -4 }}
-                  className="rounded-xl border border-border bg-bg-card/80 p-4 backdrop-blur-sm transition-colors hover:border-primary/50"
+                  className="text-[1.0625rem] font-light leading-8 text-text-secondary"
                 >
-                  <span className="block text-xs uppercase tracking-wide text-text-secondary">
-                    {fact.label}
-                  </span>
-                  <span className="block text-sm font-medium text-text-primary mt-0.5">
-                    {fact.value}
-                  </span>
-                </motion.div>
+                  {paragraph}
+                </motion.p>
               ))}
-            </motion.div>
+            </div>
 
-            {/* Open-to tag row — the six confirmed categories */}
-            <motion.div variants={item}>
-              <p className="text-xs uppercase tracking-wide text-text-secondary mb-2">
+            {/* Quick facts — a ledger, not two more cards */}
+            <motion.dl
+              variants={item}
+              className="mt-9 grid grid-cols-2 border-y border-border/70"
+            >
+              {quickFacts.map((fact, index) => (
+                <div
+                  key={fact.label}
+                  className={`py-4 ${index > 0 ? 'border-l border-border/70 pl-6' : 'pr-6'}`}
+                >
+                  <dt className="text-[10px] font-medium uppercase tracking-[0.22em] text-text-secondary">
+                    {fact.label}
+                  </dt>
+                  <dd className="mt-1 text-[15px] font-medium text-text-primary">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </motion.dl>
+
+            {/* Open-to list */}
+            <motion.div variants={item} className="mt-7">
+              <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-text-secondary">
                 Open to
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2.5">
                 {openToCategories.map((category) => (
                   <span
                     key={category}
-                    className="inline-flex items-center rounded-full border border-border bg-bg-card/80 px-3 py-1.5 text-sm text-text-primary"
+                    className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.11em] text-text-primary/85"
                   >
+                    <span aria-hidden className="size-1 rotate-45 bg-primary-soft/75" />
                     {category}
                   </span>
                 ))}
               </div>
             </motion.div>
 
-            {/* Resume download */}
-            <motion.div variants={item}>
+            <motion.div variants={item} className="mt-9">
               <ResumeCard />
             </motion.div>
 
-            {/* CTA buttons */}
-            <motion.div variants={item} className="flex flex-wrap gap-4 pt-1">
-              <a
-                href="#projects"
-                className="inline-flex items-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 hover:bg-primary-light"
-              >
-                View Projects
-              </a>
+            <motion.div variants={item} className="mt-6 flex flex-wrap items-center gap-4">
               <a
                 href="#contact"
-                className="inline-flex items-center rounded-full border border-primary/50 px-6 py-3 text-sm font-semibold text-primary-light transition-all hover:-translate-y-0.5 hover:bg-primary/10"
+                className="inline-flex items-center border border-text-primary bg-text-primary px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-bg-primary transition-colors hover:border-primary-soft hover:bg-primary-soft"
               >
                 Get In Touch
+              </a>
+              <a
+                href="#projects"
+                className="inline-flex items-center border border-border/80 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
+              >
+                View Projects
               </a>
             </motion.div>
           </div>
         </motion.div>
 
-        {/* Stats strip */}
+        {/* Stats ledger */}
         <motion.div
           variants={container}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true }}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-14"
+          viewport={{ once: true, amount: 0.4 }}
+          className="mt-20 grid border-y border-border/70 sm:mt-24 sm:grid-cols-3"
         >
-          {stats.map((stat) => (
+          {stats.map((stat, index) => (
             <motion.div
               key={stat.label}
               variants={item}
-              whileHover={{ y: -4 }}
-              className="rounded-xl border border-border bg-bg-card/80 p-6 text-center shadow-lg backdrop-blur-sm transition-colors hover:border-primary/50"
+              className={`flex flex-col gap-2 py-7 sm:px-8 ${
+                index > 0 ? 'border-t border-border/70 sm:border-l sm:border-t-0' : 'sm:pl-0'
+              }`}
             >
-              <p className="font-display text-4xl font-medium text-text-primary">{stat.value}</p>
-              <p className="text-sm text-text-secondary mt-1">{stat.label}</p>
+              <p className="font-display text-5xl font-medium leading-none text-text-primary md:text-6xl">
+                {stat.value}
+              </p>
+              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-text-secondary">
+                {stat.label}
+              </p>
             </motion.div>
           ))}
         </motion.div>
