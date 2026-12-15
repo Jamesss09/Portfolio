@@ -45,7 +45,7 @@ const LinkButton = ({ link }: { link: ProjectLink }) => {
       href={link.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 border border-primary/50 bg-primary/10 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-soft transition-colors hover:bg-primary/20 hover:text-text-primary focus-visible:border-primary-light focus-visible:outline-none"
+      className="inline-flex items-center gap-2 border border-primary/50 bg-primary/10 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-soft transition-colors hover:bg-primary/20 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
     >
       <Icon width={16} height={16} />
       {link.label}
@@ -63,7 +63,7 @@ const Section = ({
   children: ReactNode;
 }) => (
   <section>
-    <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-primary-light">
+    <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-primary-soft">
       <Icon size={16} aria-hidden="true" />
       {title}
     </h3>
@@ -191,7 +191,7 @@ const ProjectDetailModal = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close project details"
-                className="grid size-9 shrink-0 place-items-center border border-border/70 text-text-secondary transition-colors hover:border-primary/50 hover:bg-primary/10 hover:text-primary-soft focus-visible:border-primary-light focus-visible:outline-none"
+                className="grid size-9 shrink-0 place-items-center border border-border/70 text-text-secondary transition-colors hover:border-primary/50 hover:bg-primary/10 hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
               >
                 <X size={18} aria-hidden="true" />
               </button>
@@ -224,7 +224,7 @@ const ProjectDetailModal = ({
 
               {images.length > 0 && (
                 <section>
-                  <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-primary-light">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-primary-soft">
                     Screenshots
                   </h3>
                   <div className="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -233,6 +233,7 @@ const ProjectDetailModal = ({
                         key={src}
                         src={src}
                         loading="lazy"
+                        decoding="async"
                         alt={`${name} — screenshot ${i + 1}`}
                         className="w-full border border-border/70 bg-bg-dark object-cover"
                       />
@@ -280,7 +281,7 @@ const ProjectDetailModal = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="ml-auto inline-flex items-center gap-2 border border-border/70 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-secondary transition-colors hover:border-primary/50 hover:text-primary-soft focus-visible:border-primary-light focus-visible:outline-none"
+                className="ml-auto inline-flex items-center gap-2 border border-border/70 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-secondary transition-colors hover:border-primary/50 hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
               >
                 <X size={16} aria-hidden="true" />
                 Back to Projects

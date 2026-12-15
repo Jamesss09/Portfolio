@@ -30,11 +30,11 @@ const ResumeCard = () => {
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-text-primary">My Resume</span>
         <span className="block text-[11px] tracking-wide text-text-secondary">
-          PDF · Curriculum Vitae · Available on request
+          PDF · Curriculum Vitae
         </span>
       </span>
 
-      <span className="inline-flex w-full basis-full items-center gap-2 border-t border-border/50 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-soft transition-colors group-hover:text-primary-light sm:w-auto sm:basis-auto sm:border-t-0 sm:pt-0">
+      <span className="inline-flex w-full basis-full items-center gap-2 border-t border-border/50 pt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary-soft transition-colors group-hover:text-text-primary sm:w-auto sm:basis-auto sm:border-t-0 sm:pt-0">
         <Download size={13} aria-hidden="true" />
         Download Resume
       </span>

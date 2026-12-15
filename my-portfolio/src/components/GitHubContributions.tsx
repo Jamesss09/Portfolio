@@ -103,7 +103,7 @@ const GitHubContributions = () => {
               href={links.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary-soft underline decoration-primary-soft/30 underline-offset-4 transition-colors hover:text-primary-light hover:decoration-primary-light"
+              className="text-primary-soft underline decoration-primary-soft/30 underline-offset-4 transition-colors hover:text-text-primary hover:decoration-text-secondary"
             >
               @{GITHUB_USERNAME}
             </a>

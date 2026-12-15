@@ -16,7 +16,7 @@ interface ChatWidgetProps {
  * desktop gets a floating 400px window.
  */
 const ChatWidget = ({ controller }: ChatWidgetProps) => {
-  const { open, messages, typing, toggle, send, suggestionsVisible } = controller;
+  const { open, messages, typing, toggle, send, suggestionsVisible, close } = controller;
   const [draft, setDraft] = useState('');
   // Greet on every visit — the bubble shows each time the portfolio loads.
   const [showBubble, setShowBubble] = useState(true);
@@ -26,6 +26,8 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
   const reduced = useReducedMotion() ?? false;
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
 
   const dismissBubble = () => {
     setShowBubble(false);
@@ -63,11 +65,32 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
     if (!open) return;
     inputRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') controller.close();
+      if (e.key !== 'Escape') return;
+      // A project case study is a modal dialog; let it own Escape so the two
+      // overlays cannot close each other at the same time.
+      if (document.querySelector('[role="dialog"][aria-labelledby="project-detail-title"]')) return;
+      close();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, controller]);
+  }, [open, close]);
+
+  // Return focus to the launcher after the panel closes.
+  useEffect(() => {
+    if (wasOpenRef.current && !open) launcherRef.current?.focus();
+    wasOpenRef.current = open;
+  }, [open]);
+
+  // Lock background scrolling while the mobile drawer is open.
+  useEffect(() => {
+    if (!open) return;
+    if (!window.matchMedia('(max-width: 639px)').matches) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -77,6 +100,9 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
   };
 
   if (projectDialogOpen) return null;
+
+  const lastMessage = messages[messages.length - 1];
+  const announcement = lastMessage?.role === 'assistant' ? lastMessage.text : '';
 
   return (
     <>
@@ -97,7 +123,7 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
                 type="button"
                 onClick={dismissBubble}
                 aria-label="Dismiss message"
-                className="absolute right-1.5 top-1.5 grid size-6 place-items-center text-text-secondary transition-colors hover:text-text-primary focus-visible:text-text-primary focus-visible:outline-none"
+                className="absolute right-1.5 top-1.5 grid size-6 place-items-center text-text-secondary transition-colors hover:text-text-primary focus-visible:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
               >
                 <X size={12} />
               </button>
@@ -106,10 +132,13 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
         </AnimatePresence>
 
         <motion.button
+          ref={launcherRef}
           type="button"
           onClick={onLauncher}
           aria-label={open ? 'Close chat with Jamelet' : 'Open chat with Jamelet'}
           aria-expanded={open}
+          aria-controls="jamelet-panel"
+          aria-haspopup="dialog"
           animate={
             !open && !reduced ? { rotate: [0, -6, 6, -4, 4, 0], y: [0, -6, 0] } : { rotate: 0, y: 0 }
           }
@@ -120,7 +149,7 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
           }
           whileHover={reduced ? undefined : { scale: 1.04 }}
           whileTap={reduced ? undefined : { scale: 0.96 }}
-          className="group relative grid size-[76px] shrink-0 place-items-center overflow-hidden border border-border/80 bg-bg-card shadow-[0_18px_44px_-24px_rgba(0,0,0,0.9)] transition-colors hover:border-primary/50 focus-visible:border-primary-light focus-visible:outline-none"
+          className="group relative grid size-[76px] shrink-0 place-items-center overflow-hidden border border-border/80 bg-bg-card shadow-[0_18px_44px_-24px_rgba(0,0,0,0.9)] transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
         >
           <span
             aria-hidden="true"
@@ -137,6 +166,7 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
       <AnimatePresence>
         {open && (
           <motion.div
+            id="jamelet-panel"
             role="dialog"
             aria-label="Chat with Jamelet"
             initial={{ opacity: 0, y: 24 }}
@@ -154,24 +184,27 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
                 <p className="truncate font-display text-xl font-medium leading-none text-text-primary">
                   Jamelet
                 </p>
-                <p className="mt-1 text-[9px] font-medium uppercase leading-[1.5] tracking-[0.14em] text-text-secondary">
-                  AI concierge · answers from the portfolio
+                <p className="mt-1 text-[10px] font-medium uppercase leading-[1.5] tracking-[0.14em] text-text-secondary">
+                  Portfolio concierge
                 </p>
               </div>
               <button
                 type="button"
-                onClick={controller.close}
+                onClick={close}
                 aria-label="Close chat"
-                className="grid size-8 shrink-0 place-items-center border border-border/70 text-text-secondary transition-colors hover:border-primary/50 hover:text-text-primary focus-visible:border-primary-light focus-visible:outline-none"
+                className="grid size-8 shrink-0 place-items-center border border-border/70 text-text-secondary transition-colors hover:border-primary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Messages */}
-            <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            <p className="sr-only" aria-live="polite" aria-atomic="true">
+              {announcement}
+            </p>
+            <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4">
               {messages.map((m) => (
-                <ChatMessage key={m.id} message={m} onAction={controller.close} />
+                <ChatMessage key={m.id} message={m} onAction={close} />
               ))}
 
               {showSuggestions && (
@@ -181,7 +214,7 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
                       key={question}
                       type="button"
                       onClick={() => send(question)}
-                      className="border border-border/70 px-2.5 py-1.5 text-left text-xs text-text-secondary transition-colors hover:border-primary/50 hover:bg-primary/10 hover:text-text-primary focus-visible:border-primary-light focus-visible:outline-none"
+                      className="border border-border/70 px-2.5 py-1.5 text-left text-xs text-text-secondary transition-colors hover:border-primary/50 hover:bg-primary/10 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
                     >
                       {question}
                     </button>
@@ -219,15 +252,15 @@ const ChatWidget = ({ controller }: ChatWidgetProps) => {
                 type="text"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Ask about James's skills, projects… (try /help)"
+                placeholder="Ask about James…"
                 autoComplete="off"
-                className="h-10 min-w-0 flex-1 border border-border/70 bg-bg-primary/60 px-3 text-sm text-text-primary placeholder:text-text-secondary/80 focus:border-primary-light focus:outline-none"
+                className="h-10 min-w-0 flex-1 border border-border/70 bg-bg-primary/60 px-3 text-sm text-text-primary placeholder:text-text-secondary/80 focus:border-primary-light focus:outline-none focus:ring-1 focus:ring-primary-light"
               />
               <button
                 type="submit"
                 disabled={!draft.trim() || typing}
                 aria-label="Send message"
-                className="grid size-10 shrink-0 place-items-center bg-primary text-white transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary-light disabled:opacity-40"
+                className="grid size-10 shrink-0 place-items-center bg-primary text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card disabled:opacity-40"
               >
                 <Send size={16} />
               </button>

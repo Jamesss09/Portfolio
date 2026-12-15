@@ -115,8 +115,14 @@ const Projects = () => {
           aria-label="Selected projects"
           tabIndex={0}
           onKeyDown={(event) => {
-            if (event.key === 'ArrowLeft') navigate(-1);
-            if (event.key === 'ArrowRight') navigate(1);
+            if (event.key === 'ArrowLeft') {
+              event.preventDefault();
+              navigate(-1);
+            }
+            if (event.key === 'ArrowRight') {
+              event.preventDefault();
+              navigate(1);
+            }
           }}
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
         >
@@ -189,6 +195,8 @@ const Projects = () => {
                       <img
                         src={project.image}
                         alt={`${project.name} project artwork`}
+                        loading="lazy"
+                        decoding="async"
                         draggable={false}
                         className={`h-full w-full object-contain p-4 transition-[filter,transform] duration-500 sm:p-6 ${
                           active ? 'scale-100' : 'scale-95 grayscale-[35%]'
@@ -205,7 +213,7 @@ const Projects = () => {
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <span className="block text-[9px] font-semibold uppercase tracking-[0.24em] text-text-secondary">
+                        <span className="block text-[10px] font-semibold uppercase tracking-[0.24em] text-text-secondary">
                           Project {String(projectIndex + 1).padStart(2, '0')}
                         </span>
                         <p className="mt-1.5 line-clamp-4 font-display text-lg font-medium leading-tight text-text-primary sm:text-2xl">
@@ -237,7 +245,7 @@ const Projects = () => {
                 <ChevronLeft size={19} aria-hidden="true" />
               </button>
 
-              <div className="flex items-center gap-2" aria-label="Choose project">
+              <div className="flex items-center gap-1" aria-label="Choose project">
                 {projects.map((project, projectIndex) => (
                   <button
                     key={project.id}
@@ -245,12 +253,17 @@ const Projects = () => {
                     onClick={() => goTo(projectIndex)}
                     aria-label={`Show ${project.name}`}
                     aria-current={projectIndex === index ? 'true' : undefined}
-                    className={`h-px transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light ${
-                      projectIndex === index
-                        ? 'w-10 bg-primary-soft'
-                        : 'w-5 bg-border hover:bg-primary/50'
-                    }`}
-                  />
+                    className="group grid h-6 min-w-6 place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-px transition-all duration-300 ${
+                        projectIndex === index
+                          ? 'w-6 bg-primary-soft'
+                          : 'w-3 bg-border group-hover:bg-primary/50'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
 
@@ -326,7 +339,7 @@ const Projects = () => {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-soft transition-colors hover:text-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+                        className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary-soft transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
                       >
                         <Icon size={14} aria-hidden="true" />
                         {link.label}

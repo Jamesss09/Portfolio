@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Copy, Loader2, Mail, Send } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './SocialIcons';
@@ -30,9 +30,20 @@ const PURPOSES = [
 const MESSAGE_MAX = 1000;
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
+type FieldName = 'name' | 'email' | 'message';
+type FieldErrors = Partial<Record<FieldName, string>>;
 
-const fieldClasses =
-  'w-full border border-border/70 bg-bg-primary/45 px-4 py-3 text-sm text-text-primary placeholder:text-text-secondary/80 transition-colors focus:border-primary-soft focus:outline-none focus:ring-1 focus:ring-primary-soft';
+const fieldBaseClasses =
+  'w-full border bg-bg-primary/45 px-4 py-3 text-sm text-text-primary placeholder:text-text-secondary/80 transition-colors focus:outline-none focus:ring-2';
+
+function inputClasses(invalid: boolean) {
+  return `${fieldBaseClasses} ${
+    invalid
+      ? 'border-red-400/70 focus:border-red-400 focus:ring-red-400/70'
+      : 'border-border/70 focus:border-primary-soft focus:ring-primary-soft/70'
+  }`;
+}
+
 const labelClasses =
   'mb-2 block text-[10px] font-medium uppercase tracking-[0.18em] text-text-secondary';
 
@@ -42,9 +53,30 @@ const Contact = () => {
   const [purpose, setPurpose] = useState<(typeof PURPOSES)[number]>('Collaboration');
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<Status>('idle');
-  const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [apiError, setApiError] = useState('');
   const [copied, setCopied] = useState(false);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLParagraphElement>(null);
+
+  const clearFieldError = (field: FieldName) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  // Clear a stale success/error banner as soon as the visitor edits again.
+  const resetFeedback = () => {
+    if (status !== 'idle' && status !== 'sending') setStatus('idle');
+    if (apiError) setApiError('');
+  };
+
+  useEffect(() => {
+    if (status === 'success') successRef.current?.focus();
+  }, [status]);
 
   const copyEmail = async () => {
     try {
@@ -59,23 +91,29 @@ const Contact = () => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setFormError('');
     setApiError('');
 
     const trimmedName = name.trim();
     const trimmedEmail = senderEmail.trim();
     const trimmedMessage = message.trim();
 
+    const nextErrors: FieldErrors = {};
     if (trimmedName.length < 2) {
-      setFormError('Please enter your name.');
-      return;
+      nextErrors.name = 'Please enter your name (at least 2 characters).';
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setFormError('Please enter a valid email address.');
-      return;
+      nextErrors.email = 'Please enter a valid email address.';
     }
     if (trimmedMessage.length < 10) {
-      setFormError('Please write a message of at least 10 characters.');
+      nextErrors.message = 'Please write a message of at least 10 characters.';
+    }
+
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      setStatus('idle');
+      // Wait for the summary to render, then move focus to it so keyboard and
+      // screen-reader users land on the list of problems.
+      window.setTimeout(() => errorSummaryRef.current?.focus(), 0);
       return;
     }
 
@@ -130,10 +168,14 @@ const Contact = () => {
     }
   };
 
+  const errorEntries = (
+    Object.entries(fieldErrors) as Array<[FieldName, string | undefined]>
+  ).filter((entry): entry is [FieldName, string] => Boolean(entry[1]));
+
   return (
     <section
       id="contact"
-      className="relative overflow-hidden border-t border-border/50 bg-bg-dark/35 px-6 py-20 md:px-10 md:py-28"
+      className="relative overflow-hidden border-t border-border/50 bg-bg-dark/35 px-6 pb-36 pt-20 md:px-10 md:pb-28 md:pt-28"
     >
       <div className="mx-auto w-full max-w-7xl">
         <motion.div
@@ -165,12 +207,12 @@ const Contact = () => {
                       <Mail size={17} aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[9px] font-medium uppercase tracking-[0.2em] text-text-secondary">
+                      <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-text-secondary">
                         Email
                       </p>
                       <a
                         href={`mailto:${EMAIL}`}
-                        className="mt-1 block truncate text-sm text-text-primary transition-colors hover:text-primary-light"
+                        className="mt-1 block truncate text-sm text-text-primary transition-colors hover:text-primary-soft"
                       >
                         {EMAIL}
                       </a>
@@ -180,7 +222,7 @@ const Contact = () => {
                       onClick={copyEmail}
                       aria-label="Copy email address"
                       title="Copy email"
-                      className="flex size-8 shrink-0 items-center justify-center border border-border/70 text-text-secondary transition-colors hover:border-primary-light hover:text-primary-light"
+                      className="flex size-8 shrink-0 items-center justify-center border border-border/70 text-text-secondary transition-colors hover:border-primary-soft hover:text-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
                     >
                       {copied ? <Check size={15} /> : <Copy size={15} />}
                     </button>
@@ -191,16 +233,16 @@ const Contact = () => {
                     href={LINKEDIN_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-4 py-4"
+                    className="group flex items-center gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
                   >
                     <span className="flex size-9 shrink-0 items-center justify-center border border-primary/30 bg-primary/10 text-primary-light">
                       <LinkedinIcon width={17} height={17} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[9px] font-medium uppercase tracking-[0.2em] text-text-secondary">
+                      <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-text-secondary">
                         LinkedIn
                       </span>
-                      <span className="mt-1 block truncate text-sm text-text-primary transition-colors group-hover:text-primary-light">
+                      <span className="mt-1 block truncate text-sm text-text-primary transition-colors group-hover:text-primary-soft">
                         {LINKEDIN_HANDLE}
                       </span>
                     </span>
@@ -211,16 +253,16 @@ const Contact = () => {
                     href={GITHUB_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-4 py-4"
+                    className="group flex items-center gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
                   >
                     <span className="flex size-9 shrink-0 items-center justify-center border border-primary/30 bg-primary/10 text-primary-light">
                       <GithubIcon width={17} height={17} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[9px] font-medium uppercase tracking-[0.2em] text-text-secondary">
+                      <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-text-secondary">
                         GitHub
                       </span>
-                      <span className="mt-1 block truncate text-sm text-text-primary transition-colors group-hover:text-primary-light">
+                      <span className="mt-1 block truncate text-sm text-text-primary transition-colors group-hover:text-primary-soft">
                         {GITHUB_HANDLE}
                       </span>
                     </span>
@@ -237,6 +279,7 @@ const Contact = () => {
 
             {/* Right: form card */}
             <form
+              noValidate
               onSubmit={handleSubmit}
               className="border border-border/70 bg-bg-card/40 p-6 text-left shadow-[0_32px_80px_-52px_rgba(0,0,0,0.9)] sm:p-8 lg:col-span-3"
             >
@@ -250,6 +293,36 @@ const Contact = () => {
                 className="hidden"
               />
 
+              {errorEntries.length > 0 && (
+                <div
+                  ref={errorSummaryRef}
+                  role="alert"
+                  tabIndex={-1}
+                  aria-labelledby="form-error-title"
+                  className="mb-5 border border-red-400/50 bg-red-400/5 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-400/70"
+                >
+                  <p id="form-error-title" className="text-sm font-semibold text-red-400">
+                    There is a problem with this form
+                  </p>
+                  <ul className="mt-2 space-y-1 text-sm">
+                    {errorEntries.map(([field, message]) => (
+                      <li key={field}>
+                        <a
+                          href={`#${field}`}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            document.getElementById(field)?.focus();
+                          }}
+                          className="text-red-400 underline decoration-red-400/40 underline-offset-4 hover:decoration-red-400"
+                        >
+                          {message}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <div className="mb-5 grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="name" className={labelClasses}>
@@ -261,11 +334,22 @@ const Contact = () => {
                     required
                     minLength={2}
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      clearFieldError('name');
+                      resetFeedback();
+                    }}
                     placeholder="Jemuzu"
                     autoComplete="name"
-                    className={fieldClasses}
+                    aria-invalid={fieldErrors.name ? true : undefined}
+                    aria-describedby={fieldErrors.name ? 'name-error' : undefined}
+                    className={inputClasses(Boolean(fieldErrors.name))}
                   />
+                  {fieldErrors.name && (
+                    <p id="name-error" className="mt-1.5 text-xs text-red-400">
+                      {fieldErrors.name}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="email" className={labelClasses}>
@@ -276,11 +360,22 @@ const Contact = () => {
                     type="email"
                     required
                     value={senderEmail}
-                    onChange={(e) => setSenderEmail(e.target.value)}
+                    onChange={(e) => {
+                      setSenderEmail(e.target.value);
+                      clearFieldError('email');
+                      resetFeedback();
+                    }}
                     placeholder="jemuzu@example.com"
                     autoComplete="email"
-                    className={fieldClasses}
+                    aria-invalid={fieldErrors.email ? true : undefined}
+                    aria-describedby={fieldErrors.email ? 'email-error' : undefined}
+                    className={inputClasses(Boolean(fieldErrors.email))}
                   />
+                  {fieldErrors.email && (
+                    <p id="email-error" className="mt-1.5 text-xs text-red-400">
+                      {fieldErrors.email}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -292,7 +387,7 @@ const Contact = () => {
                   id="purpose"
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value as (typeof PURPOSES)[number])}
-                  className={fieldClasses}
+                  className={inputClasses(false)}
                 >
                   {PURPOSES.map((p) => (
                     <option key={p} value={p}>
@@ -318,48 +413,59 @@ const Contact = () => {
                   minLength={10}
                   maxLength={MESSAGE_MAX}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    clearFieldError('message');
+                    resetFeedback();
+                  }}
                   placeholder="Share your idea, project, or just say hi..."
-                  className={`${fieldClasses} resize-none`}
+                  aria-invalid={fieldErrors.message ? true : undefined}
+                  aria-describedby={fieldErrors.message ? 'message-error' : undefined}
+                  className={`${inputClasses(Boolean(fieldErrors.message))} resize-none`}
                 />
+                {fieldErrors.message && (
+                  <p id="message-error" className="mt-1.5 text-xs text-red-400">
+                    {fieldErrors.message}
+                  </p>
+                )}
               </div>
 
               <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="inline-flex w-full items-center justify-center gap-2 bg-primary px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 bg-primary px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 focus-visible:ring-offset-bg-card disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {status === 'sending' ? (
                   <>
-                    <Loader2 size={16} className="animate-spin" />
+                    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                     Sending…
                   </>
                 ) : (
                   <>
-                    <Send size={15} />
+                    <Send size={15} aria-hidden="true" />
                     Send Message
                   </>
                 )}
               </button>
 
               {/* Status messages */}
-              <div aria-live="polite">
-                {formError && (
-                  <p className="mt-3 text-center text-sm text-red-400">{formError}</p>
-                )}
-                {status === 'success' && (
-                  <p className="mt-3 text-center text-sm text-green-400">
-                    Sent! Thanks for reaching out — I'll get back to you soon.
-                  </p>
-                )}
-                {status === 'error' && !formError && (
-                  <p className="mt-3 text-center text-sm text-red-400">
-                    {apiError
-                      ? `Send failed: ${apiError}`
-                      : `Something went wrong. Please try again, or email me directly at ${EMAIL}.`}
-                  </p>
-                )}
-              </div>
+              {status === 'success' && (
+                <p
+                  ref={successRef}
+                  tabIndex={-1}
+                  role="status"
+                  className="mt-3 text-center text-sm text-green-400 focus:outline-none"
+                >
+                  Sent! Thanks for reaching out — I'll get back to you soon.
+                </p>
+              )}
+              {status === 'error' && (
+                <p role="alert" className="mt-3 text-center text-sm text-red-400">
+                  {apiError
+                    ? `Send failed: ${apiError}`
+                    : `Something went wrong. Please try again, or email me directly at ${EMAIL}.`}
+                </p>
+              )}
             </form>
           </div>
         </motion.div>

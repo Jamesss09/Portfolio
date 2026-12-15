@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Code,
@@ -38,6 +38,8 @@ const TopBar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const { activeId, setActive } = useScrollSpy(SECTION_IDS);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileNavRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -52,6 +54,33 @@ const TopBar = () => {
       window.removeEventListener('resize', onScroll);
     };
   }, []);
+
+  // Close the mobile menu on Escape or an outside press, and hand focus back
+  // to the toggle when Escape dismisses it.
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (mobileNavRef.current?.contains(target)) return;
+      if (menuButtonRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [menuOpen]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-bg-primary/80 backdrop-blur-xl">
@@ -98,12 +127,13 @@ const TopBar = () => {
           <ThemeToggle />
           {/* Mobile hamburger */}
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            className="grid size-9 place-items-center rounded-sm border border-border/80 text-text-secondary transition-colors hover:border-primary/60 hover:text-primary-light lg:hidden"
+            className="grid size-9 place-items-center rounded-sm border border-border/80 text-text-secondary transition-colors hover:border-primary/60 hover:text-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light lg:hidden"
           >
             {menuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -120,6 +150,7 @@ const TopBar = () => {
       {/* Mobile dropdown */}
       {menuOpen && (
         <nav
+          ref={mobileNavRef}
           id="mobile-nav"
           aria-label="Mobile"
           className="animate-fade-in border-t border-border/70 bg-bg-primary/95 px-6 pb-5 pt-2 lg:hidden"
@@ -137,7 +168,7 @@ const TopBar = () => {
                   setMenuOpen(false);
                 }}
                 className={cn(
-                  'flex items-center gap-3 border-b border-border/40 px-1 py-3 text-[12px] uppercase tracking-[0.16em] transition-colors last:border-0',
+                  'flex items-center gap-3 border-b border-border/40 px-1 py-3 text-[12px] uppercase tracking-[0.16em] transition-colors last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-inset',
                   isActive
                     ? 'text-text-primary'
                     : 'text-text-secondary hover:text-text-primary'

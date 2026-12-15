@@ -48,7 +48,7 @@ const Learning = () => {
                     <p className="font-display text-xl font-medium leading-tight text-text-primary sm:text-2xl">
                       {project.name}
                     </p>
-                    <span className="shrink-0 text-[9px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
+                    <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.16em] text-text-secondary">
                       {project.status}
                     </span>
                   </div>

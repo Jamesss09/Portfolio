@@ -5,6 +5,7 @@ Personal portfolio for James Carl Enquig, an aspiring junior web developer. The 
 ## Features
 
 - Project case studies for the TMC Entrance Examination Answer Sheet Recognition and Scoring System and InternTrack, an offline-first internship-hours tracker.
+- A **Now** band that summarizes the current project, focus, and availability from the shared portfolio data.
 - Interactive 3D skills explorer with category filters and a fallback for browsers without WebGL.
 - Vibrant and minimalist themes, a GitHub contributions calendar, and a contact form powered by Web3Forms.
 - **Jamelet**, a portfolio concierge that answers questions about James, suggests relevant sections, and can stream answers from a configured AI provider.
@@ -45,6 +46,8 @@ Keep `AI_API_KEY` server-side. Avoid using a `VITE_` prefix for secrets because 
 | [`shared/portfolio.ts`](shared/portfolio.ts) | Profile, skills, learning milestones, project details, contact links, and curated Jamelet answers. |
 | [`shared/jamelet-concierge.ts`](shared/jamelet-concierge.ts) | Topic matching, built-in replies, and suggested actions shared by the browser and API. |
 | [`src/components/`](src/components/) | Portfolio sections, chat widget, and interactive UI. |
+| [`DESIGN.md`](DESIGN.md) | Design tokens, contrast rules, motion, z-index scale, and component recipes. |
+| [`docs/ui-audit.md`](docs/ui-audit.md) | Accessibility and UX audit with fixed and deferred findings. |
 | [`src/data/techStack.ts`](src/data/techStack.ts) | Skill icons, colors, and 3D node positions. Update this alongside the shared skills list when adding a technology. |
 | [`api/`](api/) | Chat request handling, provider configuration, and Jamelet's system prompt. |
 | [`public/JamesResume.pdf`](public/JamesResume.pdf) | Résumé served by the portfolio. Replace this file to update the download. |

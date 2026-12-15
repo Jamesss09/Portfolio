@@ -50,6 +50,8 @@ const About = () => {
                 <img
                   src={profilePic}
                   alt="James Carl Enquig"
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-[4/5] w-full object-cover object-[50%_28%] saturate-[0.92]"
                 />
                 <div
